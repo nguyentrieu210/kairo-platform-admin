@@ -16,6 +16,7 @@ Control plane SaaS của công xưởng AppWeb (kiểu hosting panel): quản l�
 - `npm run verify` qua mọi gate bắt buộc (typecheck web+worker, build, secret-scan, dep-audit). Còn WARN: chưa có ESLint + test tự động.
 
 ## Việc tiếp
-1. Nhúng `packages/platform-kit` vào KeToan (pilot) → chạy end-to-end thật: license enforce + suspend chặn write + reset mật khẩu owner.
-2. Tạo D1/R2 thật + secrets, deploy staging theo `RELEASE_AND_OPS.md`; smoke luồng bán mới → thanh toán → provisioning.
+1. ✅ XONG (2026-07-10) — platform-kit đã nhúng vào KeToan (nhánh `feat/platform-kit` bên KeToan, commit `747da69`, v0.43.0): license enforce fail-closed + suspended/readOnly/maintenance + HMAC replay-proof + reset mật khẩu owner; smoke 2 đầu `KeToan npm run test:platform-kit` **28/28 PASS** (ký HMAC + ký license Ed25519 y như control plane). Lưu ý khi lên prod KeToan: 4 bước bắt buộc trong `KeToan/changelog.md` 0.43.0 (migration 0002 → secret HMAC → thay public key PROD — đang khóa DEV — → apply-license ngay vì gate fail-closed).
+2. Tạo D1/R2 thật + secrets, deploy staging theo `RELEASE_AND_OPS.md`; smoke luồng bán mới → thanh toán → provisioning (kèm sinh keypair license PROD + cấp HMAC secret cho KeToan).
 3. Bổ sung ESLint + integration test (webhook idempotent, HMAC replay, lifecycle) để tắt 2 WARN của verify.
+4. `[TÍCH HỢP]` email: nối sendResetEmail (kit) + notification_logs vào dịch vụ email thật — reset-link owner hiện chưa có kênh gửi tự động.
