@@ -1,5 +1,11 @@
 # Changelog — Platform Admin
 
+## 0.3.2 — 2026-07-10 (PROD infra — chờ DNS)
+- Tạo hạ tầng PRODUCTION: D1 `appweb-control` (id `6e119b41…`, đã migrate 31 bảng) + R2 `appweb-control-files` + KV `36649df3…`; điền wrangler.toml (hết REPLACE_ME), APP_VERSION 0.3.1.
+- Worker `platform-admin-prod` đã upload + cron chạy; **6 secrets PROD đã đặt** (sinh mới, lưu `.env.production.local` cùng keypair license PROD + mật khẩu bootstrap super_admin; payOS/SePay đang placeholder — [TÍCH HỢP] thay key thật).
+- **⛔ BLOCKER gắn domain**: `admin.gpcds.site` (+ `id.gpcds.site`) trả 409/100117 — zone đã có bản ghi DNS tạo tay; token wrangler không có quyền DNS. Việc cần làm TAY: Cloudflare Dashboard → gpcds.site → DNS → xóa bản ghi `admin` + `id` → chạy `npx wrangler triggers deploy -c wrangler.toml`. Sau đó: POST /api/setup (X-Setup-Token) tạo super_admin.
+- Pilot KeToan lên prod: CHƯA làm (chờ domain + gộp với kế hoạch hệ sinh thái).
+
 ## 0.3.1 — 2026-07-10 (STAGING LIVE)
 - **Staging LIVE**: `https://platform-admin-staging.trieu-nt93.workers.dev` — D1 `appweb-control-staging` (31 bảng) + R2 `appweb-control-files-staging` + KV `DISPATCH_MAP_STAGING`; 6 secrets staging riêng (sinh ngẫu nhiên, lưu local `.env.staging.local` — gitignore) + keypair license Ed25519 STAGING riêng.
 - `wrangler.staging.toml` viết lại đúng binding thật (`CONTROL_DB`/`FILES`/`DISPATCH_MAP` — bản cũ là template sai `PLATFORM_DB`/`CUSTOMER_DB`); chạy workers.dev, KHÔNG đụng DNS prod; giữ cron dunning giống prod.

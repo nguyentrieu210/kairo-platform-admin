@@ -22,7 +22,7 @@ custom_domain = true
 [[d1_databases]]
 binding = "CONTROL_DB"
 database_name = "appweb-control"
-database_id = "REPLACE_ME_wrangler_d1_create"
+database_id = "6e119b41-a67a-4434-a2ae-d1bc7bcf6b17"
 
 [[r2_buckets]]
 binding = "FILES"
@@ -31,10 +31,10 @@ bucket_name = "appweb-control-files"
 # Mapping hostname → user Worker script cho appweb-dispatch (control plane GHI, dispatch ĐỌC).
 [[kv_namespaces]]
 binding = "DISPATCH_MAP"
-id = "REPLACE_ME_wrangler_kv_create"
+id = "36649df3ccd54c33b88fa5101a505a03"
 
 [vars]
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.3.1"
 PORTAL_HOST = "id.gpcds.site"
 
 # Cron dunning + lifecycle + backup queue + health: 2 lượt/ngày (07:00 & 14:00 giờ VN) — idempotent + bù lỡ.
