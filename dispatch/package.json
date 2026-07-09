@@ -1,0 +1,12 @@
+{
+  "name": "appweb-dispatch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Worker cửa ngõ Workers for Platforms: *.gpcds.site → KV DISPATCH_MAP → user Worker trong namespace appweb-tenants. Không secret.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@appweb/platform-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kit tenant-side cho app AppWeb: verify HMAC control-plane + verify/gate license Ed25519 + router /api/platform chuẩn (SAAS_PLATFORM_OPERATIONS §6/§11).",
+  "exports": {
+    "./verify-hmac": "./src/verify-hmac.ts",
+    "./verify-license": "./src/verify-license.ts",
+    "./license-gate": "./src/license-gate.ts",
+    "./routes-platform": "./src/routes-platform.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "hono": ">=4"
+  }
+}

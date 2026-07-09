@@ -1,0 +1,28 @@
+# appweb-dispatch — Worker cửa ngõ Workers for Platforms (TECHNICAL_DESIGN §A1).
+# Nhiệm vụ DUY NHẤT: hostname → tra KV DISPATCH_MAP → chặn thô theo status → dispatch
+# vào user Worker trong namespace. KHÔNG secret nào ở đây (A5) — chặn chính xác
+# (limited/readOnly/quota) là việc của license trong app.
+
+name = "appweb-dispatch"
+main = "src/index.ts"
+compatibility_date = "2026-07-01"
+
+# ---- Route wildcard — BẬT SAU KHI đủ 2 điều kiện: ----
+# 1) Tạo dispatch namespace:  npx wrangler dispatch-namespace create appweb-tenants
+# 2) Tạo wildcard DNS: record  *.gpcds.site  (proxied) trong zone gpcds.site
+# Trước đó có thể deploy thử qua workers.dev. Bỏ comment 2 dòng dưới khi bật:
+# [[routes]]
+# pattern = "*.gpcds.site/*"
+# zone_name = "gpcds.site"
+
+# KV mapping do control plane ghi: key `host:<hostname>` → {script, tenantId, appKey, status}
+# REPLACE_ME = id KV namespace (tạo bằng: npx wrangler kv namespace create DISPATCH_MAP)
+kv_namespaces = [
+  { binding = "DISPATCH_MAP", id = "REPLACE_ME" }
+]
+
+# Dispatch namespace chứa user Worker của từng khách (script `t-<tenant>-<app>`).
+# Namespace `appweb-tenants` phải tồn tại trước khi deploy (lệnh ở trên).
+[[dispatch_namespaces]]
+binding = "TENANTS"
+namespace = "appweb-tenants"

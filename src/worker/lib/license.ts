@@ -57,8 +57,8 @@ export async function signLicense(privateKeyB64: string | undefined, payload: Li
  */
 export async function generateLicenseKeyPair(): Promise<{ privateKeyB64: string; publicKeyB64: string }> {
   const pair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"])) as CryptoKeyPair;
-  const priv = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
-  const pub = new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey));
+  const priv = new Uint8Array((await crypto.subtle.exportKey("pkcs8", pair.privateKey)) as ArrayBuffer);
+  const pub = new Uint8Array((await crypto.subtle.exportKey("spki", pair.publicKey)) as ArrayBuffer);
   const b64 = (v: Uint8Array) => {
     let s = "";
     for (const b of v) s += String.fromCharCode(b);

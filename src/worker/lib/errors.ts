@@ -44,15 +44,23 @@ const MESSAGES: Record<string, string> = {
 
   // Billing
   PLAN_NOT_FOUND: "Không tìm thấy gói dịch vụ.",
+  PLAN_APP_MISMATCH: "Gói dịch vụ không thuộc ứng dụng của thuê bao.",
   SUBSCRIPTION_NOT_FOUND: "Không tìm thấy thuê bao.",
+  SUBSCRIPTION_EXISTS: "Khách hàng đã có thuê bao đang hiệu lực cho ứng dụng này.",
+  SUBSCRIPTION_NOT_ACTIVE: "Thuê bao chưa ở trạng thái hoạt động — không thể đổi gói giữa kỳ.",
   INVOICE_NOT_FOUND: "Không tìm thấy hóa đơn.",
   INVOICE_NOT_DRAFT: "Chỉ sửa được hóa đơn ở trạng thái nháp.",
   INVOICE_NOT_PAYABLE: "Hóa đơn không ở trạng thái chờ thanh toán.",
   INVOICE_ALREADY_PAID: "Hóa đơn đã được thanh toán trước đó.",
+  INVOICE_NOT_VOIDABLE: "Chỉ hủy được hóa đơn đã phát hành hoặc quá hạn.",
+  INVOICE_NOT_REFUNDABLE: "Chỉ hoàn tiền được hóa đơn đã thanh toán.",
+  PDF_NOT_IMPLEMENTED: "Chưa hỗ trợ xuất PDF ở bản này.",
   PAYMENT_NOT_FOUND: "Không tìm thấy giao dịch thanh toán.",
   PAYMENT_MISMATCH: "Số tiền không khớp hóa đơn — đã chuyển vào hàng đợi đối soát.",
+  PAYMENT_ALREADY_MATCHED: "Giao dịch đã được gán hóa đơn và ghi có trước đó.",
   WEBHOOK_INVALID_SIGNATURE: "Chữ ký webhook không hợp lệ.",
   REFUND_NOT_ALLOWED: "Giao dịch không ở trạng thái cho phép hoàn tiền.",
+  PAYOS_ERROR: "Không tạo được yêu cầu thanh toán payOS.",
 
   // License / HMAC / provisioning
   LICENSE_KEY_MISSING: "Chưa cấu hình khóa ký license (LICENSE_PRIVATE_KEY).",
@@ -62,10 +70,14 @@ const MESSAGES: Record<string, string> = {
   TENANT_CALL_FAILED: "Gọi sang hệ thống của khách thất bại.",
   JOB_NOT_FOUND: "Không tìm thấy lệnh triển khai.",
   JOB_NOT_RETRYABLE: "Lệnh không ở trạng thái cho phép chạy lại.",
+  JOB_NOT_RUNNING: "Lệnh không ở trạng thái đang chạy — executor không thể báo tiến độ.",
+  JOB_NOT_ROLLBACKABLE: "Lệnh chưa chạy hoặc đã rollback — không thể rollback.",
 
   // Portal
   PORTAL_TENANT_SUSPENDED: "Dịch vụ đang tạm khóa. Vui lòng thanh toán để mở lại hoặc liên hệ hỗ trợ.",
+  PORTAL_TENANT_AMBIGUOUS: "Email này thuộc nhiều khách hàng — vui lòng nhập thêm mã khách hàng (tenant_code).",
   TICKET_NOT_FOUND: "Không tìm thấy yêu cầu hỗ trợ.",
+  ATTACHMENT_NOT_FOUND: "Không tìm thấy tệp đính kèm.",
 };
 
 export function messageFor(code: string, fallback?: string): string {

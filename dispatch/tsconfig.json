@@ -1,0 +1,15 @@
+{
+  // Typecheck dùng node_modules của PlatformAdmin (cha) — typescript + @cloudflare/workers-types
+  // resolve tự động khi đi ngược lên ../node_modules.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
