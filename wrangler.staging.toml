@@ -1,20 +1,32 @@
-# Bản staging — Worker + database_id RIÊNG. Đổi database_id sang bản staging thật.
+# Staging — Worker + tài nguyên RIÊNG (tách hẳn prod), chạy trên workers.dev (không đụng DNS prod).
+# Binding GIỐNG HỆT wrangler.toml (CONTROL_DB / FILES / DISPATCH_MAP) — chỉ khác tên + id.
 name = "platform-admin-staging"
 main = "src/worker/index.ts"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
 [assets]
 directory = "./dist/frontend"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+
 [[d1_databases]]
-binding = "PLATFORM_DB"
-database_name = "platform-admin-platform-staging"
-database_id = "REPLACE_ME"
-[[d1_databases]]
-binding = "CUSTOMER_DB"
-database_name = "platform-admin-customer-staging"
-database_id = "REPLACE_ME"
+binding = "CONTROL_DB"
+database_name = "appweb-control-staging"
+database_id = "d6014c88-b481-4def-9781-1eb1bcf2b572"
+
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "platform-admin-files-staging"
+bucket_name = "appweb-control-files-staging"
+
+[[kv_namespaces]]
+binding = "DISPATCH_MAP"
+id = "152996e162fd4226a37c42db22973a6b"
+
+[vars]
+APP_VERSION = "0.3.0"
+
+# Cron dunning + lifecycle — giữ giống prod để staging test được cron idempotent.
+[triggers]
+crons = ["0 0,7 * * *"]

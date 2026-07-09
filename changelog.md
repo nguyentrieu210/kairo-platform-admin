@@ -1,5 +1,12 @@
 # Changelog — Platform Admin
 
+## 0.3.1 — 2026-07-10 (STAGING LIVE)
+- **Staging LIVE**: `https://platform-admin-staging.trieu-nt93.workers.dev` — D1 `appweb-control-staging` (31 bảng) + R2 `appweb-control-files-staging` + KV `DISPATCH_MAP_STAGING`; 6 secrets staging riêng (sinh ngẫu nhiên, lưu local `.env.staging.local` — gitignore) + keypair license Ed25519 STAGING riêng.
+- `wrangler.staging.toml` viết lại đúng binding thật (`CONTROL_DB`/`FILES`/`DISPATCH_MAP` — bản cũ là template sai `PLATFORM_DB`/`CUSTOMER_DB`); chạy workers.dev, KHÔNG đụng DNS prod; giữ cron dunning giống prod.
+- **Fix P0**: PBKDF2 210k vòng → **100k** — runtime Workers PRODUCTION giới hạn cứng 100.000 vòng (`NotSupportedError`), wrangler dev không chặn nên chỉ lộ khi lên staging. Hash cũ vẫn verify (số vòng đọc từ chuỗi lưu). Bù độ mạnh bằng pepper `PASSWORD_SALT`.
+- **QA trên staging thật: `test:api` 33/33 PASS** (setup/RBAC/bán mới/webhook payOS idempotent/lệch tiền + manual_hold/terminate gate/executor/license/audit).
+- Gotcha vận hành: đặt secret qua `wrangler secret put` bằng pipe PowerShell dính `\r` (CRLF) làm lệch giá trị → dùng `wrangler secret bulk <json>`.
+
 ## 0.3.0 — 2026-07-10
 - **FE hoàn chỉnh 2 mặt** (PHA 5 tiếp): PlatformAdmin 13 màn desktop-first (Tổng quan, Khách hàng + chi tiết 360° lifecycle/instance/HMAC rotate/backup, Thuê bao & bán mới, Hóa đơn, Thanh toán & đối soát, Nhắc nợ, Gói & giá, Provisioning, Vận hành + tài khoản quản trị, Hỗ trợ + chi tiết, Audit) + Customer Portal 7 màn mobile-first (Login đa tenant, Tổng quan, Hóa đơn + pay-intent payOS/CK tay + poll tự xác nhận, Hỗ trợ, Gói → yêu cầu đổi gói, Công ty + đổi mật khẩu).
 - Thêm `GET /api/portal/plans` (gói đang bán của app tenant đang thuê — phục vụ màn Gói).

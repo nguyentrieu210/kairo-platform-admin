@@ -2,9 +2,11 @@
  * Băm mật khẩu bằng PBKDF2-SHA256 qua Web Crypto (có sẵn trong Workers).
  * Định dạng lưu: `pbkdf2$<iter>$<saltB64>$<hashB64>`.
  */
-// Số vòng PBKDF2-SHA256 cho hash MỚI (nâng theo khuyến nghị OWASP). Hash cũ vẫn verify được vì
+// Số vòng PBKDF2-SHA256 cho hash MỚI. Runtime Workers PRODUCTION giới hạn CỨNG 100.000 vòng
+// (NotSupportedError khi cao hơn — wrangler dev local KHÔNG chặn nên chỉ lộ khi lên staging/prod).
+// Bù độ mạnh bằng pepper PASSWORD_SALT (Worker Secret). Hash cũ vẫn verify được vì
 // verifyPassword đọc số vòng từ chuỗi đã lưu (`pbkdf2$<iter>$...`).
-const ITER = 210_000;
+const ITER = 100_000;
 const KEYLEN = 32;
 
 function b64(buf: Uint8Array): string {
