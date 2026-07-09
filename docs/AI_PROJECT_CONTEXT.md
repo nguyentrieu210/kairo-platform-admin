@@ -1,15 +1,21 @@
 # AI PROJECT CONTEXT — Platform Admin
 
 ## Tổng quan
-(app này là gì, cho ai, giải quyết gì)
+Control plane SaaS của công xưởng AppWeb (kiểu hosting panel): quản lý **khách hàng thuê app (tenant)**, gói & giá, thuê bao, hóa đơn, thanh toán (payOS/SePay/CK tay), nhắc nợ, provisioning instance, license Ed25519, hỗ trợ và audit. KHÔNG chứa nghiệp vụ bên trong app của khách. 1 SPA — 2 mặt: **PlatformAdmin** (nội bộ, desktop-first, path `/`) và **Customer Portal** (khách hàng, mobile-first, path `/portal`).
 
 ## Kiến trúc
-React + shadcn/ui + Cloudflare Worker (Hono) + D1 (PLATFORM_DB + CUSTOMER_DB) + R2. Single-tenant.
+- React 19 + shadcn/ui + TanStack Query, Vite; Cloudflare Worker (Hono) + D1 `CONTROL_DB` (30 bảng) + R2 (`FILES` attachment, backup) + WFP dispatch namespace cho tenant instance.
+- Nguồn thẩm quyền: `C:\AppWeb\RULES.md` mục "PlatformAdmin… RULE SẮT" (A–O) + `C:\AppWeb\docs\SAAS_PLATFORM_OPERATIONS.md`; thiết kế chi tiết: `docs/TECHNICAL_DESIGN.md`, `docs/BRD.md`.
+- Bất biến chính đã enforce ở SERVER: RBAC 5 role (super_admin/operator/billing_admin/support/viewer), reason bắt buộc + audit append-only cho action nguy hiểm, webhook idempotent (UNIQUE event_id), manual_hold không tự mở khi tiền về, terminate gate backup pre-terminate + data_permanent cần 2 super admin/24h, HMAC per-instance (rotate 2 khóa), license ký Ed25519.
 
-## Trạng thái
-- Mới scaffold. Chưa build UI/route.
+## Trạng thái (2026-07-10)
+- **BE**: 15 route modules hoàn chỉnh; smoke QA bảo mật `npm run test:api` **33/33 PASS** (idempotent, RBAC, manual_hold, terminate gate, HMAC, Ed25519).
+- **FE**: hoàn chỉnh 2 mặt.
+  - Admin 13 màn: Tổng quan, Khách hàng (+chi tiết 360°: lifecycle actions/instances/HMAC rotate/backup/reset mật khẩu chủ app), Thuê bao & bán mới (đổi gói/hủy cuối kỳ), Hóa đơn (issue/void/refund/CK tay), Thanh toán & đối soát (gán invoice/hoàn), Nhắc nợ (preview mốc + log + chạy tay), Gói & giá (app catalog/plan+feature/pricing rule), Provisioning (job timeline/retry/rollback), Vận hành (backup/usage/tài khoản quản trị), Hỗ trợ (+chi tiết, ghi chú nội bộ, đính kèm R2), Audit.
+  - Portal 7 màn (bottom-nav): Login (đa tenant theo tenant_code), Tổng quan (banner trạng thái + hóa đơn cần trả), Hóa đơn + chi tiết **pay-intent payOS/CK + poll tự xác nhận**, Hỗ trợ (+chi tiết), Gói (yêu cầu đổi gói → ticket), Công ty (+đổi mật khẩu).
+- `npm run verify` qua mọi gate bắt buộc (typecheck web+worker, build, secret-scan, dep-audit). Còn WARN: chưa có ESLint + test tự động.
 
 ## Việc tiếp
-1. npm install + npx shadcn init
-2. wrangler d1 create platform-admin-platform / platform-admin-customer → điền database_id
-3. Build theo BRD (PHA 5).
+1. Nhúng `packages/platform-kit` vào KeToan (pilot) → chạy end-to-end thật: license enforce + suspend chặn write + reset mật khẩu owner.
+2. Tạo D1/R2 thật + secrets, deploy staging theo `RELEASE_AND_OPS.md`; smoke luồng bán mới → thanh toán → provisioning.
+3. Bổ sung ESLint + integration test (webhook idempotent, HMAC replay, lifecycle) để tắt 2 WARN của verify.

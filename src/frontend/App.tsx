@@ -1,4 +1,16 @@
+import { Routes, Route } from "react-router-dom";
+import AdminApp from "@/admin/AdminApp";
+import PortalApp from "@/portal/PortalApp";
+
+/**
+ * 1 SPA — 2 mặt: PlatformAdmin (desktop-first, path /) và Customer Portal
+ * (mobile-first, path /portal). Phân nhánh lớn ngay tại gốc router.
+ */
 export default function App() {
-  // TODO (PHA 5): AppShell + BottomNav + DataView + FormDrawer + Login/Dashboard/Settings theo RULES.md.
-  return <div style={{ padding: 24, fontFamily: "system-ui" }}>Platform Admin — khung scaffold. Build tiếp theo BRD.</div>;
+  return (
+    <Routes>
+      <Route path="/portal/*" element={<PortalApp />} />
+      <Route path="/*" element={<AdminApp />} />
+    </Routes>
+  );
 }

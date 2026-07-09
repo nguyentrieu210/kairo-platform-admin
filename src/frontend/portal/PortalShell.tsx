@@ -1,0 +1,82 @@
+import type { ReactNode } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Building2, LayoutDashboard, LifeBuoy, LogOut, Package, ReceiptText } from "lucide-react";
+import { api, setSessionToken } from "@/lib/apiClient";
+import { TENANT_STATUS } from "@/lib/labels";
+import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/StatusBadge";
+import { Button } from "@/components/ui/button";
+import type { PortalMe } from "./PortalApp";
+
+const NAV = [
+  { to: "/portal", label: "Tổng quan", icon: LayoutDashboard, end: true },
+  { to: "/portal/invoices", label: "Hóa đơn", icon: ReceiptText },
+  { to: "/portal/support", label: "Hỗ trợ", icon: LifeBuoy },
+  { to: "/portal/plans", label: "Gói", icon: Package },
+  { to: "/portal/company", label: "Công ty", icon: Building2 },
+] as const;
+
+/** Shell Portal mobile-first: header gọn + bottom-nav 5 mục (safe-area). */
+export function PortalShell({ me, children }: { me: PortalMe; children: ReactNode }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const logout = useMutation({
+    mutationFn: () => api.post("/portal/auth/logout"),
+    onSettled: () => {
+      setSessionToken("portal", null);
+      queryClient.removeQueries({ queryKey: ["portal"] });
+      void queryClient.resetQueries({ queryKey: ["portal", "me"] });
+      navigate("/portal");
+    },
+  });
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
+        <div className="mx-auto flex h-[52px] max-w-2xl items-center gap-2.5 px-4">
+          <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-gradient-to-br from-primary to-success text-xs font-bold text-primary-foreground">A</div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13.5px] font-semibold leading-tight">{me.tenant.name}</div>
+            <div className="text-[11px] leading-tight text-muted-foreground">{me.user.name}</div>
+          </div>
+          <StatusBadge value={me.tenant.status} map={TENANT_STATUS} className="text-[10.5px]" />
+          <Button variant="ghost" size="icon" aria-label="Đăng xuất" onClick={() => logout.mutate()}>
+            <LogOut className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-24 pt-4">{children}</main>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        aria-label="Điều hướng chính"
+      >
+        <div className="mx-auto grid max-w-2xl grid-cols-5">
+          {NAV.map((it) => {
+            const Icon = it.icon;
+            return (
+              <NavLink
+                key={it.to}
+                to={it.to}
+                end={"end" in it && it.end}
+                className={({ isActive }) =>
+                  cn(
+                    "flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-medium text-muted-foreground",
+                    isActive && "text-primary",
+                  )
+                }
+              >
+                <Icon className="h-5 w-5" aria-hidden />
+                {it.label}
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

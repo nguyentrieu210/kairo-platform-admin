@@ -19,9 +19,10 @@ import { createHmac } from "node:crypto";
 
 const PORT = 8799;
 const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
-const SETUP_TOKEN = "dev-setup-token";
-const PAYOS_KEY = "dev-payos-checksum";
-const PROVISIONER_TOKEN = "dev-provisioner-token";
+// Cho override qua env khi cần trỏ site khác; mặc định khớp .dev.vars (dev-*).
+const SETUP_TOKEN = process.env.SMOKE_SETUP_TOKEN || "dev-setup-token";
+const PAYOS_KEY = process.env.SMOKE_PAYOS_KEY || "dev-payos-checksum";
+const PROVISIONER_TOKEN = process.env.SMOKE_PROVISIONER_TOKEN || "dev-provisioner-token";
 
 let pass = 0, fail = 0;
 const failures = [];

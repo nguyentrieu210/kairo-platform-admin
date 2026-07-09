@@ -288,6 +288,24 @@ portal.get("/usage", async (c) => {
 });
 
 // ---------------------------------------------------------------------------
+// GET /plans — gói ĐANG BÁN của các app tenant mình đang thuê (để chọn khi yêu cầu đổi gói).
+// Chỉ đọc, scope theo app của tenant — không lộ catalog app khác.
+// ---------------------------------------------------------------------------
+portal.get("/plans", async (c) => {
+  const tid = c.get("portalUser").tenant_id;
+  const items = await all(
+    c.env.CONTROL_DB,
+    `SELECT p.id, p.app_key, p.key, p.name, p.price_month, p.trial_days, p.sort
+       FROM plans p
+      WHERE p.is_active = 1
+        AND p.app_key IN (SELECT app_key FROM app_instances WHERE tenant_id = ?)
+      ORDER BY p.app_key, p.sort`,
+    tid,
+  );
+  return ok(c as never, { items });
+});
+
+// ---------------------------------------------------------------------------
 // POST /plan-change-request — yêu cầu đổi gói = ticket cho billing_admin duyệt (BRD §7 Portal màn 4)
 // ---------------------------------------------------------------------------
 const planChangeSchema = z.object({
