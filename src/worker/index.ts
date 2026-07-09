@@ -4,6 +4,7 @@ import { fromError, ok } from "./lib/respond";
 import { runDailyCron } from "./lib/cron";
 
 import authRoutes from "./routes/auth";
+import usersRoutes from "./routes/users";
 import setupRoutes from "./routes/setup";
 import tenantRoutes from "./routes/tenants";
 import catalogRoutes from "./routes/catalog";
@@ -47,7 +48,11 @@ app.get("/api/health", async (c) => {
 app.route("/api/setup", setupRoutes);
 
 // PlatformAdmin API — adminAuth + requireRole áp TRONG từng module.
+// ⚠️ THỨ TỰ MOUNT QUAN TRỌNG: jobRoutes (có /executor/* auth bằng PROVISIONER_TOKEN) PHẢI
+// đứng TRƯỚC opsRoutes (ops.use("*", adminAuth) mount gốc /api/admin) — đảo thứ tự sẽ làm
+// adminAuth chặn executor. catalogRoutes scope auth theo prefix nên an toàn.
 app.route("/api/admin/auth", authRoutes);
+app.route("/api/admin/users", usersRoutes);
 app.route("/api/admin/tenants", tenantRoutes);
 app.route("/api/admin", catalogRoutes); // /app-catalog, /plans, /pricing-rules
 app.route("/api/admin/subscriptions", subscriptionRoutes);
@@ -55,7 +60,7 @@ app.route("/api/admin/invoices", invoiceRoutes);
 app.route("/api/admin/payments", paymentRoutes);
 app.route("/api/admin/dunning", dunningRoutes);
 app.route("/api/admin/jobs", jobRoutes);
-app.route("/api/admin", opsRoutes); // /usage, /instances/…, /backups, /licenses/…, /settings…
+app.route("/api/admin", opsRoutes); // /usage, /instances/…, /backups, /licenses/… (SAU jobs!)
 app.route("/api/admin/tickets", ticketRoutes);
 app.route("/api/admin/audit", auditRoutes);
 
