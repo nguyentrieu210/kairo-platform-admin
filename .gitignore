@@ -1,0 +1,35 @@
+# .gitignore chuẩn cho app AppWeb (React + Cloudflare Worker + D1 + R2).
+# Copy nội dung này thành <app>/.gitignore.  BẮT BUỘC chặn mọi file secret/local.
+
+# deps
+node_modules/
+**/node_modules/
+
+# build output
+dist/
+**/dist/
+.vite/
+
+# Cloudflare local state
+.wrangler/
+**/.wrangler/
+
+# secrets / local env — TUYỆT ĐỐI không commit
+.env
+.env.local
+.env.*.local
+.dev.vars
+**/.dev.vars
+*.local
+
+# test / coverage
+coverage/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+*.log
+
+# provisioning executor secrets (RULE I: token account-level KHONG commit)
+.provisioner.env
+backup-*.sql

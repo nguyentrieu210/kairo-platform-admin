@@ -1,0 +1,20 @@
+# Bản staging — Worker + database_id RIÊNG. Đổi database_id sang bản staging thật.
+name = "platform-admin-staging"
+main = "src/worker/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+[assets]
+directory = "./dist/frontend"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+[[d1_databases]]
+binding = "PLATFORM_DB"
+database_name = "platform-admin-platform-staging"
+database_id = "REPLACE_ME"
+[[d1_databases]]
+binding = "CUSTOMER_DB"
+database_name = "platform-admin-customer-staging"
+database_id = "REPLACE_ME"
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "platform-admin-files-staging"

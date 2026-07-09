@@ -1,0 +1,71 @@
+# DEPLOY — có kiểm soát. Copy vào <app>/.github/workflows/deploy.yml
+# Mô hình chuẩn: 1 Cloudflare Worker / 1 khách (single-tenant), serve cả SPA + API.
+# QUY TẮC: deploy production PHẢI qua staging trước + verify XANH. Bấm tay (workflow_dispatch).
+#
+# Template DELEGATE cho npm script của app (mỗi app tự biết binding/DB/env thật của mình —
+# xem RELEASE_AND_OPS.md). App cần khai các script sau trong package.json:
+#   deploy:staging / deploy:production   (bắt buộc)     — vd "vite build && wrangler deploy -c wrangler.<env>.toml"
+#   db:migrate:remote                    (nếu có migration) — vd "wrangler d1 execute <db> --remote --file=..."
+#   db:backup:remote                     (khuyến nghị, app dữ liệu khách) — export D1 ra R2/file
+# KHÔNG hardcode tên binding "DB" hay "--env" ở đây — mô hình thật (vd 2-DB PLATFORM_DB/CUSTOMER_DB) khác nhau tùy app.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Môi trường deploy"
+        required: true
+        default: staging
+        type: choice
+        options: [staging, production]
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment }}
+  cancel-in-progress: false # KHÔNG hủy giữa chừng deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.event.inputs.environment }} # bật "Required reviewers" cho production trong Settings
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DEPLOY_ENV: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+
+      # Cổng chặn: KHÔNG deploy nếu verify đỏ (đã gồm typecheck + build + secret-scan + audit).
+      - name: Verify trước khi deploy
+        run: node scripts/verify.mjs --ci
+
+      # Production: sao lưu TRƯỚC khi đụng schema (app dữ liệu khách). Không có script backup = cảnh báo, không chặn.
+      - name: Backup (production)
+        if: ${{ github.event.inputs.environment == 'production' }}
+        run: |
+          if npm run | grep -q "db:backup:remote"; then npm run db:backup:remote
+          else echo "::warning::chưa có script db:backup:remote — app lưu dữ liệu khách PHẢI backup trước khi migrate (RELEASE_AND_OPS.md mục 6)"; fi
+
+      # Migration: có thì chạy, KHÔNG có thì bỏ qua SẠCH. Migration fail = job fail (KHÔNG continue-on-error) → không đẩy code lên schema cũ.
+      - name: D1 migrations
+        run: |
+          if npm run | grep -q "db:migrate:remote"; then npm run db:migrate:remote
+          else echo "app chưa khai db:migrate:remote — bỏ qua"; fi
+
+      # Deploy — delegate cho script env của app (deploy:staging / deploy:production).
+      - name: Deploy Worker
+        run: npm run "deploy:${DEPLOY_ENV}"
+
+      - name: Smoke check /api/health
+        run: |
+          URL="${{ vars.DEPLOY_URL }}"
+          if [ -n "$URL" ]; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/health" || echo 000)
+            echo "health: $code"
+            [ "$code" = "200" ] || echo "::warning::/api/health != 200 — kiểm tra ngay (app mới BẮT BUỘC có /api/health làm SELECT 1 + R2 head)"
+          else
+            echo "::notice::chưa set vars.DEPLOY_URL — bỏ qua smoke check"
+          fi

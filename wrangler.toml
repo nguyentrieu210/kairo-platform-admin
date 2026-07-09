@@ -1,0 +1,42 @@
+name = "platform-admin-prod"
+main = "src/worker/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist/frontend"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# Control plane (PlatformAdmin) + Customer Portal chạy chung Worker này.
+[[routes]]
+pattern = "admin.gpcds.site"
+custom_domain = true
+
+[[routes]]
+pattern = "id.gpcds.site"
+custom_domain = true
+
+# CONTROL_DB — DB control plane duy nhất (appweb-control).
+# CHÚ Ý tên: KHÔNG gọi là PLATFORM_DB để khỏi lẫn với PLATFORM_DB nội bộ của từng tenant app.
+[[d1_databases]]
+binding = "CONTROL_DB"
+database_name = "appweb-control"
+database_id = "REPLACE_ME_wrangler_d1_create"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "appweb-control-files"
+
+# Mapping hostname → user Worker script cho appweb-dispatch (control plane GHI, dispatch ĐỌC).
+[[kv_namespaces]]
+binding = "DISPATCH_MAP"
+id = "REPLACE_ME_wrangler_kv_create"
+
+[vars]
+APP_VERSION = "0.1.0"
+PORTAL_HOST = "id.gpcds.site"
+
+# Cron dunning + lifecycle + backup queue + health: 2 lượt/ngày (07:00 & 14:00 giờ VN) — idempotent + bù lỡ.
+[triggers]
+crons = ["0 0,7 * * *"]

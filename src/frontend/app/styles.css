@@ -1,0 +1,233 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===========================================================================
+   Toka Kế toán — design tokens nhân bản UX MISA (doc 44 §0).
+   primary #1B4DFF (xanh MISA) · khoá sổ tím #7A5AF8 (--locked, cố định nhận diện)
+   success emerald · warning amber · danger red · info sky. Card radius 10px.
+   Token = HSL không có hsl() để dùng qua hsl(var(--x)) trong Tailwind.
+   =========================================================================== */
+:root {
+  --background: 220 24% 97%;        /* #F6F7F9 (khớp tokens.css Toka) */
+  --foreground: 222 47% 11%;
+  --surface: 0 0% 100%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --border: 218 17% 91%;           /* #E4E7EC */
+  --input: 218 17% 91%;
+  --ring: 227 100% 55%;
+  --muted: 220 16% 95%;
+  --muted-foreground: 221 13% 46%; /* #667085 */
+  --primary: 227 100% 55%;          /* #1B4DFF */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 16% 95%;
+  --secondary-foreground: 222 40% 22%;
+  --accent: 226 100% 97%;           /* primary-soft nền nav active */
+  --accent-foreground: 227 62% 42%;
+  --info: 199 91% 48%;              /* sky */
+  --success: 152 82% 39%;           /* emerald #12B76A */
+  --warning: 34 94% 50%;            /* amber #F79009 */
+  --danger: 4 86% 58%;              /* red #F04438 */
+  --locked: 252 90% 66%;            /* tím khoá sổ #7A5AF8 */
+  --locked-foreground: 0 0% 100%;
+  --destructive: 4 86% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --radius: 0.625rem;               /* 10px */
+
+  /* -------------------------------------------------------------------------
+     RAW TOKENS TOKA (--tk-*) — copy NGUYÊN hex/rgba từ vn_accounting tokens.css.
+     Namespace --tk- để KHÔNG đè biến shadcn (shadcn dùng bộ HSL-triplet cùng tên
+     --surface/--border/--muted...). Các component port (AppShell/Dashboard) đặt
+     màu trực tiếp qua var(--tk-*) như bản Vue.
+     --------------------------------------------------------------------------*/
+  --tk-bg: #F6F7F9;
+  --tk-surface: #FFFFFF;
+  --tk-surface2: #F9FAFB;
+  --tk-border: #E4E7EC;
+  --tk-border2: #D0D5DD;
+  --tk-text: #101828;
+  --tk-muted: #667085;
+  --tk-faint: #98A2B3;
+  --tk-primary: #1B4DFF;
+  --tk-primary-h: #1440D6;
+  --tk-primary-soft: rgba(27, 77, 255, 0.07);
+  --tk-primary-ring: rgba(27, 77, 255, 0.16);
+  --tk-success: #12B76A;
+  --tk-success-soft: rgba(18, 183, 106, 0.11);
+  --tk-warning: #F79009;
+  --tk-warning-soft: rgba(247, 144, 9, 0.12);
+  --tk-danger: #F04438;
+  --tk-danger-soft: rgba(240, 68, 56, 0.09);
+  --tk-locked: #7A5AF8;
+  --tk-locked-soft: rgba(122, 90, 248, 0.11);
+  --tk-gray-soft: rgba(102, 112, 133, 0.11);
+  --tk-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --tk-shadow-lg: 0 16px 40px -12px rgba(16, 24, 40, 0.18);
+  --tk-ai-grad: linear-gradient(120deg, #7A5AF8, #1B4DFF);
+}
+
+.dark {
+  --background: 222 47% 8%;
+  --foreground: 210 40% 96%;
+  --surface: 222 40% 11%;
+  --card: 222 40% 11%;
+  --card-foreground: 210 40% 96%;
+  --popover: 222 40% 11%;
+  --popover-foreground: 210 40% 96%;
+  --border: 217 19% 24%;
+  --input: 217 19% 24%;
+  --ring: 227 100% 68%;
+  --muted: 217 19% 18%;
+  --muted-foreground: 218 14% 65%;
+  --primary: 227 100% 68%;
+  --primary-foreground: 222 47% 8%;
+  --secondary: 217 19% 20%;
+  --secondary-foreground: 210 40% 90%;
+  --accent: 222 40% 18%;
+  --accent-foreground: 210 40% 92%;
+  --info: 199 85% 60%;
+  --success: 152 62% 48%;
+  --warning: 38 92% 56%;
+  --danger: 4 82% 63%;
+  --locked: 252 88% 74%;
+  --locked-foreground: 222 47% 10%;
+  --destructive: 4 72% 46%;
+  --destructive-foreground: 210 40% 96%;
+
+  /* RAW TOKENS TOKA — dark (khớp [data-theme="dark"] tokens.css). Các biến -soft
+     không đổi trong dark của tokens.css nên kế thừa từ :root. */
+  --tk-bg: #0B0D10;
+  --tk-surface: #111318;
+  --tk-surface2: #171B21;
+  --tk-border: #23272F;
+  --tk-border2: #343B47;
+  --tk-text: #F0F2F5;
+  --tk-muted: #98A2B3;
+  --tk-faint: #5F6B7E;
+  --tk-primary: #5C80FF;
+  --tk-primary-h: #7B97FF;
+  --tk-primary-soft: rgba(92, 128, 255, 0.13);
+  --tk-primary-ring: rgba(92, 128, 255, 0.28);
+  --tk-success: #2ED08A;
+  --tk-warning: #FDB022;
+  --tk-danger: #F97066;
+  --tk-locked: #9B8AFB;
+  --tk-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tk-shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  /* Base typography Toka: 13.5px / line-height 1.45 (đặt trên body, KHÔNG đổi html
+     ⇒ không ảnh hưởng rem của Tailwind ở các màn khác). */
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Số tiền / mã tài khoản canh phải, tabular. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* ===========================================================================
+   TOKA UI — lớp hỗ trợ cho các component port inline-style (AppShell/Dashboard).
+   Chỉ chứa hover/animation/skeleton (những thứ inline style không làm được).
+   =========================================================================== */
+@keyframes tkPopIn { from { transform: translateY(8px) scale(0.99); } to { transform: none; } }
+@keyframes tkShimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* Sidebar */
+.tk-nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 31px; padding: 0 9px; border: none; border-radius: 6px; background: transparent; color: var(--tk-muted); font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; white-space: nowrap; font-family: inherit; }
+.tk-nav-btn:hover { background: var(--tk-surface2); color: var(--tk-text); }
+.tk-nav-btn.active { background: var(--tk-primary-soft); color: var(--tk-primary); font-weight: 600; }
+.tk-nav-btn.active:hover { background: var(--tk-primary-soft); color: var(--tk-primary); }
+.tk-collapse-btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 30px; padding: 0 9px; border: none; border-radius: 6px; background: transparent; color: var(--tk-faint); font-size: 12.5px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.tk-collapse-btn:hover { background: var(--tk-surface2); color: var(--tk-text); }
+
+/* Topbar */
+.tk-hv2:hover { background: var(--tk-surface2) !important; }
+.tk-search-btn { display: flex; align-items: center; gap: 8px; width: clamp(180px, 26vw, 300px); height: 32px; padding: 0 10px; border: 1px solid var(--tk-border); border-radius: 7px; background: var(--tk-bg); color: var(--tk-faint); font-size: 12.5px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.tk-search-btn:hover { border-color: var(--tk-border2); color: var(--tk-muted); }
+.tk-icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border: none; border-radius: 6px; background: transparent; color: var(--tk-muted); cursor: pointer; font-family: inherit; }
+.tk-icon-btn:hover { background: var(--tk-surface2); color: var(--tk-text); }
+.tk-avatar-btn { display: flex; align-items: center; border: none; background: transparent; cursor: pointer; padding: 2px; border-radius: 99px; font-family: inherit; }
+.tk-avatar-btn:hover { box-shadow: 0 0 0 3px var(--tk-primary-ring); }
+
+/* Dashboard */
+.tk-refresh { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border: 1px solid var(--tk-border); border-radius: 7px; background: var(--tk-surface); color: var(--tk-muted); font-size: 12px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.tk-refresh:hover { color: var(--tk-text); border-color: var(--tk-border2); }
+.tk-date { height: 30px; padding: 0 8px; border: 1px solid var(--tk-border); border-radius: 7px; background: var(--tk-surface); color: var(--tk-text); font-size: 12px; font-family: inherit; }
+.tk-apply { height: 30px; padding: 0 11px; border: none; border-radius: 7px; background: var(--tk-primary); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.tk-apply:hover { background: var(--tk-primary-h); }
+.tk-seg-btn { height: 26px; padding: 0 12px; border: none; border-radius: 6px; font-size: 12.5px; cursor: pointer; box-shadow: none; white-space: nowrap; font-family: inherit; background: transparent; color: var(--tk-muted); font-weight: 500; }
+.tk-seg-btn.active { background: var(--tk-primary-soft); color: var(--tk-primary); font-weight: 600; }
+.tk-skel { background: var(--tk-surface); border: 1px solid var(--tk-border); position: relative; overflow: hidden; }
+.tk-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--tk-surface2), transparent); animation: tkShimmer 1.2s infinite; }
+.tk-err { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--tk-surface); border: 1px dashed var(--tk-border2); border-radius: 10px; padding: 22px 18px; text-align: center; }
+.tk-retry { margin-top: 8px; height: 28px; padding: 0 14px; border: 1px solid var(--tk-border); border-radius: 7px; background: var(--tk-surface); color: var(--tk-text); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.tk-retry:hover { border-color: var(--tk-border2); }
+.tk-cta { height: 30px; padding: 0 13px; border: none; border-radius: 7px; background: var(--tk-primary); color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.tk-cta:hover { background: var(--tk-primary-h); }
+.tk-ghost { height: 30px; padding: 0 12px; border: 1px solid var(--tk-border); border-radius: 7px; background: var(--tk-surface); color: var(--tk-text); font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.tk-ghost:hover { border-color: var(--tk-border2); }
+.tk-ai-deep { height: 28px; padding: 0 12px; border: 1px solid var(--tk-border); border-radius: 7px; background: transparent; color: var(--tk-text); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; }
+.tk-ai-deep:hover { border-color: var(--tk-locked); color: var(--tk-locked); }
+
+/* Checklist nổi */
+.tk-cl-toggle { border: none; background: transparent; color: var(--tk-faint); cursor: pointer; font-size: 15px; padding: 2px; font-family: inherit; }
+.tk-cl-toggle:hover { color: var(--tk-text); }
+.tk-cl-hide { margin-top: 12px; width: 100%; height: 28px; border: none; border-radius: 6px; background: var(--tk-surface2); color: var(--tk-muted); font-size: 12px; cursor: pointer; font-family: inherit; }
+.tk-cl-hide:hover { color: var(--tk-text); }
+.tk-cl-pill { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--tk-border); border-radius: 99px; background: var(--tk-surface); box-shadow: var(--tk-shadow-lg); cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--tk-text); font-family: inherit; }
+.tk-cl-pill:hover { border-color: var(--tk-border2); }
+
+/* In ấn: chỉ in <main> (ẩn sidebar/topbar/checklist). */
+@media print {
+  .tk-shell > *:not(.tk-main-col),
+  .tk-main-col > header,
+  .tk-noprint { display: none !important; }
+  .tk-shell { display: block !important; height: auto !important; overflow: visible !important; }
+  .tk-main-col { display: block !important; }
+  .tk-shell main { overflow: visible !important; height: auto !important; }
+}

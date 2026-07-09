@@ -1,0 +1,41 @@
+# CI — cổng chặn tự động. Copy vào <app>/.github/workflows/ci.yml
+# Chạy verify.mjs (typecheck + build + secret-scan + dep-audit + test) trên mọi push & PR.
+#
+# ⚠️ BẮT BUỘC bật Branch protection cho `main` (Settings → Branches):
+#      Require a pull request before merging  +  Require status checks to pass → chọn `verify`
+#      (TÊN CHECK = tên JOB `verify` bên dưới, KHÔNG phải tên workflow `ci`).
+#    KHÔNG bật = merge tay được dù CI đỏ = MỌI lá chắn CI vô nghĩa. Đây là bước bootstrap
+#    không thể bỏ (xem DEFINITION_OF_DONE.md + scaffold-checklist.md).
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+# Hủy run cũ khi push mới lên cùng nhánh (đỡ tốn phút CI).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # npm ci = cài đúng theo lock, sạch, nhanh. Cần package-lock.json được commit.
+      - name: Install
+        run: npm ci
+
+      # 1 cổng duy nhất — CÙNG script chạy local (`npm run verify`) để "xanh local = xanh CI".
+      # --ci bật chế độ nghiêm ngặt (test FAIL cũng chặn khi đã cấu hình test).
+      - name: Verify (typecheck + build + secret-scan + audit + test)
+        run: node scripts/verify.mjs --ci
