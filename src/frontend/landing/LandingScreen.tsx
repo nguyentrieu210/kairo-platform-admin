@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Calculator, Warehouse, Factory, Dumbbell, Sparkles, Home, QrCode, Stethoscope, CupSoda,
-  ArrowRight, CheckCircle2, ShieldCheck, Zap, Smartphone, LineChart, Loader2, Phone,
+  ArrowRight, CheckCircle2, ShieldCheck, Zap, Smartphone, LineChart, Loader2, Phone, Boxes,
+  type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -11,19 +12,58 @@ import {
  * Trang public đứng độc lập (fetch trần, không dùng session admin/portal).
  */
 
-const BLUE = "#1B4DFF";
+type AppTile = { key: string; icon: LucideIcon; name: string; desc: string; live: boolean; color: string };
 
-const APPS = [
-  { key: "ketoan", icon: Calculator, name: "Kế toán", desc: "Chuẩn TT99/2025, UX kiểu MISA, kế toán kép, BCTC B01/B02", live: true, color: "bg-[#1B4DFF]" },
-  { key: "kho", icon: Warehouse, name: "Quản lý kho", desc: "Nhập–Xuất–Tồn đa kho, giá vốn bình quân, phiếu 01/02-VT", live: true, color: "bg-emerald-600" },
-  { key: "san-xuat-nhua", icon: Factory, name: "Sản xuất nhựa", desc: "Lệnh SX, ca máy, khuôn đếm shot, phế/tái sinh, giá thành", live: false, color: "bg-slate-700" },
-  { key: "gym", icon: Dumbbell, name: "Phòng gym", desc: "Hội viên, gói tập, booking PT, hoa hồng", live: true, color: "bg-orange-500" },
-  { key: "spa", icon: Sparkles, name: "Spa tại nhà", desc: "Đặt lịch on-demand, điều phối KTV, combo thẻ tiền", live: true, color: "bg-pink-500" },
-  { key: "nha-tro", icon: Home, name: "Nhà trọ", desc: "Phòng, điện nước, hóa đơn tự động, cổng khách thuê", live: true, color: "bg-teal-600" },
-  { key: "diem-danh", icon: QrCode, name: "Điểm danh QR", desc: "Chuỗi trung tâm thể thao, check-in QR, chuyên cần", live: true, color: "bg-violet-600" },
-  { key: "phong-kham", icon: Stethoscope, name: "Phòng khám", desc: "Giao việc, quy trình dịch vụ thẩm mỹ", live: true, color: "bg-cyan-600" },
-  { key: "fnb", icon: CupSoda, name: "Cà phê / trà sữa", desc: "POS, menu, nguyên liệu trừ theo công thức", live: true, color: "bg-amber-500" },
-] as const;
+/**
+ * Meta hiển thị theo app key trong app_catalog (tên bán hàng + icon + màu).
+ * Lưới phân hệ ĐỌC ĐỘNG từ GET /api/public/apps (app_catalog is_public=1) — app ngành mới
+ * bật is_public là tự xuất hiện; key chưa có meta thì dùng mặc định (icon Boxes) — vô hạn ngành.
+ * Danh sách dưới đồng thời là FALLBACK khi API lỗi (đúng app thật đang chạy, không bịa).
+ */
+const APP_META: Record<string, { icon: LucideIcon; name: string; desc: string; color: string }> = {
+  "ketoan": { icon: Calculator, name: "Kế toán", desc: "Chuẩn TT99/2025, UX kiểu MISA, kế toán kép, BCTC B01/B02", color: "bg-[#1B4DFF]" },
+  "kho": { icon: Warehouse, name: "Quản lý kho", desc: "Nhập–Xuất–Tồn đa kho, giá vốn bình quân, phiếu 01/02-VT", color: "bg-emerald-600" },
+  "san-xuat-nhua": { icon: Factory, name: "Sản xuất nhựa", desc: "Lệnh SX, ca máy, khuôn đếm shot, phế/tái sinh, giá thành", color: "bg-slate-700" },
+  "gym": { icon: Dumbbell, name: "Phòng gym", desc: "Hội viên, gói tập, booking PT, hoa hồng", color: "bg-orange-500" },
+  "spago": { icon: Sparkles, name: "Spa tại nhà", desc: "Đặt lịch on-demand, điều phối KTV, combo thẻ tiền", color: "bg-pink-500" },
+  "3b": { icon: Home, name: "Nhà trọ", desc: "Phòng, điện nước, hóa đơn tự động, cổng khách thuê", color: "bg-teal-600" },
+  "ngocanh": { icon: QrCode, name: "Điểm danh QR", desc: "Chuỗi trung tâm thể thao, check-in QR, chuyên cần", color: "bg-violet-600" },
+  "phongkham": { icon: Stethoscope, name: "Phòng khám", desc: "Giao việc, quy trình dịch vụ thẩm mỹ", color: "bg-cyan-600" },
+  "tuily": { icon: CupSoda, name: "Cà phê / trà sữa", desc: "POS, menu, nguyên liệu trừ theo công thức", color: "bg-amber-500" },
+};
+const DEFAULT_TILE = { icon: Boxes, color: "bg-slate-600", desc: "Phân hệ nghiệp vụ theo ngành — liên hệ tư vấn." };
+
+const FALLBACK_APPS: AppTile[] = Object.entries(APP_META).map(([key, m]) => ({
+  key, icon: m.icon, name: m.name, desc: m.desc, color: m.color, live: key !== "san-xuat-nhua",
+}));
+
+function useCatalogApps(): AppTile[] {
+  const [apps, setApps] = useState<AppTile[]>(FALLBACK_APPS);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/public/apps");
+        const json = (await res.json()) as { ok?: boolean; data?: { items: { key: string; name: string; is_active: number }[] } };
+        if (!cancelled && json?.ok && json.data && json.data.items.length > 0) {
+          setApps(json.data.items.map((it) => {
+            const m = APP_META[it.key];
+            return {
+              key: it.key,
+              icon: m?.icon ?? DEFAULT_TILE.icon,
+              name: m?.name ?? it.name,
+              desc: m?.desc ?? DEFAULT_TILE.desc,
+              color: m?.color ?? DEFAULT_TILE.color,
+              live: it.is_active === 1,
+            };
+          }));
+        }
+      } catch { /* giữ fallback */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  return apps;
+}
 
 const PAINS = [
   { stat: "78%", text: "doanh nghiệp sản xuất không biết chính xác giá thành từng sản phẩm", src: "Khảo sát ngành của ITG Technology" },
@@ -42,6 +82,7 @@ type FormState = { name: string; phone: string; email: string; company: string; 
 const EMPTY: FormState = { name: "", phone: "", email: "", company: "", interest_app: "", note: "", website: "" };
 
 export default function LandingScreen() {
+  const apps = useCatalogApps();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -130,7 +171,7 @@ export default function LandingScreen() {
           Chọn đúng app cho nghiệp vụ của bạn. Thuê từng app, thêm app thứ hai được giảm 20%.
         </p>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {APPS.map((a) => (
+          {apps.map((a) => (
             <button
               key={a.key}
               onClick={() => { set("interest_app")(a.key); scrollToForm(); }}
@@ -236,7 +277,7 @@ export default function LandingScreen() {
                   className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-[#1B4DFF]"
                 >
                   <option value="">— Chưa rõ, cần tư vấn —</option>
-                  {APPS.map((a) => <option key={a.key} value={a.key}>{a.name}{a.live ? "" : " (sắp ra mắt)"}</option>)}
+                  {apps.map((a) => <option key={a.key} value={a.key}>{a.name}{a.live ? "" : " (sắp ra mắt)"}</option>)}
                 </select>
               </div>
               <div>

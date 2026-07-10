@@ -69,6 +69,19 @@ publicRoutes.post("/signup", async (c) => {
   return ok(c as never, { received: true }, 201);
 });
 
+/**
+ * GET /api/public/apps — danh mục phân hệ BÁN CÔNG KHAI cho landing (goal: vô hạn ngành).
+ * Chỉ lộ key/name/is_active của app is_public=1 — KHÔNG lộ repo/worker/app nội bộ.
+ * is_active=0 + is_public=1 = "sắp ra mắt".
+ */
+publicRoutes.get("/apps", async (c) => {
+  const items = await all<{ key: string; name: string; is_active: number }>(
+    c.env.CONTROL_DB,
+    "SELECT key, name, is_active FROM app_catalog WHERE is_public = 1 ORDER BY is_active DESC, name",
+  );
+  return ok(c as never, { items });
+});
+
 /** /api/admin/signups — admin xem + xử lý lead (mọi role xem; đổi trạng thái: operator/billing_admin+). */
 export const adminSignupRoutes = new Hono<AppEnv>();
 adminSignupRoutes.use("*", adminAuth);
