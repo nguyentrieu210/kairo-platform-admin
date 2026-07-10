@@ -10,9 +10,10 @@ import { genId } from "../lib/id";
 import { nowIso } from "../lib/time";
 import { verifyPassword, hashPassword } from "../lib/password";
 import { createPortalSession, revokePortalSession } from "../lib/session";
-import { portalAuth, PORTAL_COOKIE } from "../middleware/auth";
+import { portalAuth, requireOwner, PORTAL_COOKIE } from "../middleware/auth";
 import { writeAudit } from "../lib/audit";
 import { createPaymentLink } from "../lib/payos";
+import hubRoutes from "./portal-hub";
 
 /**
  * /api/portal — Customer Portal (id.gpcds.site), session portal_users.
@@ -78,6 +79,7 @@ portal.post("/auth/login", async (c) => {
   const { token, expiresAt } = await createPortalSession(db, u.id, {
     ip: c.req.header("cf-connecting-ip"), userAgent: c.req.header("user-agent"),
   });
+  await run(db, "UPDATE portal_users SET last_login_at = ? WHERE id = ?", nowIso(), u.id);
   setCookie(c, PORTAL_COOKIE, token, {
     httpOnly: true, secure: true, sameSite: "Lax", path: "/", expires: new Date(expiresAt),
   });
@@ -93,6 +95,9 @@ portal.post("/auth/login", async (c) => {
 
 // Từ đây trở xuống: bắt buộc session Portal — scope cứng tenant_id của session.
 portal.use("*", portalAuth);
+
+// Hub cổng ứng dụng (desk + SSO launch + quản nhân viên/grants) — routes/portal-hub.ts.
+portal.route("/", hubRoutes);
 
 portal.post("/auth/logout", async (c) => {
   await revokePortalSession(c.env.CONTROL_DB, c.get("sessionToken"));
@@ -132,7 +137,7 @@ portal.post("/auth/change-password", async (c) => {
 // ---------------------------------------------------------------------------
 // GET /overview — app đang thuê + gói/hạn + hóa đơn chưa trả (BRD §7 Portal màn 2)
 // ---------------------------------------------------------------------------
-portal.get("/overview", async (c) => {
+portal.get("/overview", requireOwner, async (c) => {
   const db = c.env.CONTROL_DB;
   const tid = c.get("portalUser").tenant_id;
   const tenant = await one(
@@ -166,7 +171,7 @@ portal.get("/overview", async (c) => {
 // ---------------------------------------------------------------------------
 // Hóa đơn — xem + pay-intent + poll status
 // ---------------------------------------------------------------------------
-portal.get("/invoices", async (c) => {
+portal.get("/invoices", requireOwner, async (c) => {
   const tid = c.get("portalUser").tenant_id;
   // Khách KHÔNG thấy hóa đơn nháp (draft là việc nội bộ của billing_admin).
   const items = await all(
@@ -196,7 +201,7 @@ async function getTenantInvoice(db: D1Database, tenantId: string, id: string): P
   return inv;
 }
 
-portal.get("/invoices/:id", async (c) => {
+portal.get("/invoices/:id", requireOwner, async (c) => {
   const db = c.env.CONTROL_DB;
   const tid = c.get("portalUser").tenant_id;
   const invoice = await getTenantInvoice(db, tid, c.req.param("id"));
@@ -211,7 +216,7 @@ portal.get("/invoices/:id", async (c) => {
  * RULE F: manual_hold → 409 TENANT_ON_HOLD (khóa nút gia hạn khi hold);
  * suspended/limited/past_due VẪN được — đây là đường thoát thanh toán (bất biến #6).
  */
-portal.post("/invoices/:id/pay-intent", async (c) => {
+portal.post("/invoices/:id/pay-intent", requireOwner, async (c) => {
   const db = c.env.CONTROL_DB;
   const pu = c.get("portalUser");
   const inv = await getTenantInvoice(db, pu.tenant_id, c.req.param("id"));
@@ -259,7 +264,7 @@ portal.post("/invoices/:id/pay-intent", async (c) => {
 });
 
 /** GET /invoices/:id/status — Portal poll sau khi quét QR (webhook về → status='paid'). */
-portal.get("/invoices/:id/status", async (c) => {
+portal.get("/invoices/:id/status", requireOwner, async (c) => {
   const inv = await getTenantInvoice(c.env.CONTROL_DB, c.get("portalUser").tenant_id, c.req.param("id"));
   return ok(c as never, { status: inv.status, paid_at: inv.paid_at });
 });
@@ -267,7 +272,7 @@ portal.get("/invoices/:id/status", async (c) => {
 // ---------------------------------------------------------------------------
 // GET /usage — snapshot mới nhất per instance của tenant mình
 // ---------------------------------------------------------------------------
-portal.get("/usage", async (c) => {
+portal.get("/usage", requireOwner, async (c) => {
   const tid = c.get("portalUser").tenant_id;
   const items = await all(
     c.env.CONTROL_DB,
@@ -291,7 +296,7 @@ portal.get("/usage", async (c) => {
 // GET /plans — gói ĐANG BÁN của các app tenant mình đang thuê (để chọn khi yêu cầu đổi gói).
 // Chỉ đọc, scope theo app của tenant — không lộ catalog app khác.
 // ---------------------------------------------------------------------------
-portal.get("/plans", async (c) => {
+portal.get("/plans", requireOwner, async (c) => {
   const tid = c.get("portalUser").tenant_id;
   const items = await all(
     c.env.CONTROL_DB,
@@ -314,7 +319,7 @@ const planChangeSchema = z.object({
   note: z.string().max(2000).optional(),
 });
 
-portal.post("/plan-change-request", async (c) => {
+portal.post("/plan-change-request", requireOwner, async (c) => {
   const body = await parseBody(c, planChangeSchema);
   const db = c.env.CONTROL_DB;
   const pu = c.get("portalUser");
@@ -474,7 +479,7 @@ const companySchema = z.object({
   tax_code: z.string().max(30).optional(),
 });
 
-portal.patch("/company", async (c) => {
+portal.patch("/company", requireOwner, async (c) => {
   const body = await parseBody(c, companySchema);
   const db = c.env.CONTROL_DB;
   const pu = c.get("portalUser");

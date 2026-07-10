@@ -9,11 +9,17 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import type { PortalMe } from "./PortalApp";
 
-const NAV = [
+/** Owner đủ 5 mục; member chỉ Desk + Hỗ trợ + Công ty (hóa đơn/gói là việc của owner — BRD §6). */
+const NAV_OWNER = [
   { to: "/portal", label: "Tổng quan", icon: LayoutDashboard, end: true },
   { to: "/portal/invoices", label: "Hóa đơn", icon: ReceiptText },
   { to: "/portal/support", label: "Hỗ trợ", icon: LifeBuoy },
   { to: "/portal/plans", label: "Gói", icon: Package },
+  { to: "/portal/company", label: "Công ty", icon: Building2 },
+] as const;
+const NAV_MEMBER = [
+  { to: "/portal", label: "Ứng dụng", icon: LayoutDashboard, end: true },
+  { to: "/portal/support", label: "Hỗ trợ", icon: LifeBuoy },
   { to: "/portal/company", label: "Công ty", icon: Building2 },
 ] as const;
 
@@ -55,8 +61,8 @@ export function PortalShell({ me, children }: { me: PortalMe; children: ReactNod
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Điều hướng chính"
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-5">
-          {NAV.map((it) => {
+        <div className={cn("mx-auto grid max-w-2xl", me.user.is_owner ? "grid-cols-5" : "grid-cols-3")}>
+          {(me.user.is_owner ? NAV_OWNER : NAV_MEMBER).map((it) => {
             const Icon = it.icon;
             return (
               <NavLink

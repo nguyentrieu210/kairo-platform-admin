@@ -1,5 +1,22 @@
 # Changelog — Platform Admin
 
+## 0.5.0 — 2026-07-10 (Hub cổng ứng dụng + SSO toàn nhân viên — BUILD XONG, CHƯA deploy)
+- **Kairo Desk** (BRD_HUB_SSO.md + TECHNICAL_DESIGN_HUB_SSO.md, duyệt đủ Cổng 1→4): Portal thành hub —
+  mọi nhân viên tenant login 1 lần → lưới tile app được cấp → **bấm là vào thẳng app (SSO, không login lại)**.
+- **SSO ticket Ed25519 keypair RIÊNG** (secret `SSO_PRIVATE_KEY`, tách khỏi license): TTL 120s, single-use
+  (app consume jti nguyên tử), aud bind `appKey:tenantCode`, truyền qua URL fragment `#ticket=`.
+- **Owner tự quản nhân viên** (`/portal/members`, requireOwner): mời (mật khẩu tạm CSPRNG hiện 1 lần +
+  must_change_password), khóa/mở (reason, xóa session ngay), reset MK, **cấp/thu app** (`hub_app_grants`,
+  UNIQUE partial chống trùng, soft-revoke + reason). Member: nav chỉ Desk + Hỗ trợ + Công ty; API
+  hóa đơn/gói/overview owner-only 403. Admin: tab "Người dùng hub" read-only ở Tenant detail.
+- Migration `0004_hub_sso.sql` (hub_app_grants + portal_users.invited_by/last_login_at). BE: `lib/sso.ts`
+  + `routes/portal-hub.ts` (desk/launch/members/grants, rate-limit launch 30/5ph, audit đủ).
+- QA `test:api` **51/51 PASS** (18 test Hub+SSO mới: ma trận owner/member 403, replay-safe ticket, khuôn
+  payload, khóa member chết phiên ngay). Fix smoke: dev local giả lập host custom domain → chạy config staging.
+- Phía app: platform-kit thêm `sso-exchange.ts` + bảng `sso_consumed_jti`; KeToan pilot v0.44 (xem changelog KeToan).
+- **CHƯA deploy** (APP_VERSION giữ 0.4.1). Trước khi deploy: migration 0004 remote (staging→prod, backup trước)
+  + secret `SSO_PRIVATE_KEY` (bulk JSON — tránh CRLF) staging/prod + QA mắt staging.
+
 ## 0.4.1 — 2026-07-10 (HOTFIX: admin/portal kẹt skeleton vô hạn khi chưa đăng nhập)
 - **Bug**: khách chưa có phiên vào admin.kairo.vn (hoặc /portal) → `me` 401 → apiClient bắn `SESSION_EXPIRED_EVENT` → handler `onExpired` reset query vô điều kiện → refetch `me` → 401 → lặp vô hạn, màn Login không bao giờ hiện (kẹt 3 skeleton).
 - **Fix**: `AdminApp.tsx` + `PortalApp.tsx` — `onExpired` chỉ toast + reset khi `hadUser` (phiên hết hạn GIỮA CHỪNG); 401 lần đầu của khách vãng lai để query settle error → ra màn Login bình thường.

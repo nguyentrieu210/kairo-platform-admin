@@ -246,9 +246,11 @@ export default function TenantDetailScreen({ user }: { user: AdminUser }) {
           </section>
         </div>
 
-        {/* Cột phải (2/3): instances, thuê bao, hóa đơn, domains */}
+        {/* Cột phải (2/3): instances, người dùng hub, thuê bao, hóa đơn, domains */}
         <div className="space-y-4 lg:col-span-2">
           <InstancesSection tenantId={id} instances={instances} user={user} onChanged={refresh} />
+
+          <HubUsersSection tenantId={id} />
 
           <section className="rounded-app border bg-card">
             <header className="flex items-center justify-between border-b px-4 py-2.5">
@@ -864,5 +866,60 @@ function RequestBackupDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Người dùng hub (BRD_HUB_SSO §6/§7): READ-ONLY — owner tự quản trong Portal,
+// platform chỉ quan sát (không có nút cấp/thu grant thay khách).
+// ---------------------------------------------------------------------------
+function HubUsersSection({ tenantId }: { tenantId: string }) {
+  const query = useQuery({
+    queryKey: ["admin", "tenant", tenantId, "hub-users"],
+    queryFn: () =>
+      api.get<{
+        users: { id: string; email: string; name: string; is_owner: number; is_active: number; must_change_password: number; last_login_at: string | null; created_at: string }[];
+        grants: { id: string; portal_user_id: string; app_instance_id: string; access_level: string; created_at: string; revoked_at: string | null; app_key: string; app_name: string | null }[];
+      }>(`/admin/tenants/${tenantId}/hub-users`),
+  });
+  const d = query.data;
+  const liveGrants = (d?.grants ?? []).filter((g) => !g.revoked_at);
+  return (
+    <section className="rounded-app border bg-card">
+      <header className="border-b px-4 py-2.5">
+        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Người dùng hub {d ? `(${d.users.length})` : ""}
+        </h2>
+      </header>
+      {query.isLoading ? (
+        <p className="px-4 py-6 text-center text-[13px] text-muted-foreground">Đang tải…</p>
+      ) : !d || d.users.length === 0 ? (
+        <p className="px-4 py-6 text-center text-[13px] text-muted-foreground">Tenant chưa có người dùng cổng nào.</p>
+      ) : (
+        <ul className="divide-y">
+          {d.users.map((u) => {
+            const grants = liveGrants.filter((g) => g.portal_user_id === u.id);
+            return (
+              <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px]">
+                <div className="min-w-0 flex-1">
+                  <span className="font-medium">{u.name}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">{u.email}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  {u.is_owner === 1 && <span className="rounded bg-locked/10 px-1.5 py-0.5 font-medium text-locked">Owner</span>}
+                  {u.is_active === 0 && <span className="rounded bg-danger/10 px-1.5 py-0.5 font-medium text-danger">Đã khóa</span>}
+                  {u.is_owner === 0 && (
+                    <span className="text-muted-foreground">
+                      {grants.length > 0 ? grants.map((g) => `${g.app_name ?? g.app_key} (${g.access_level})`).join(", ") : "chưa cấp app"}
+                    </span>
+                  )}
+                  <span className="text-muted-foreground">· {u.last_login_at ? `đăng nhập ${formatDate(u.last_login_at)}` : "chưa đăng nhập"}</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -368,4 +368,32 @@ tenants.post("/:id/terminate", requireRole(), async (c) => {
   return ok(c as never, { item: after, retained_until: retainedUntil, cleanup_jobs: instances.length });
 });
 
+// ---------------------------------------------------------------------------
+// GET /:id/hub-users — tab "Người dùng hub" (READ-ONLY mọi role — BRD_HUB_SSO §6:
+// platform chỉ QUAN SÁT, owner tự quản; không có API platform cấp/thu grant thay khách).
+// ---------------------------------------------------------------------------
+tenants.get("/:id/hub-users", async (c) => {
+  const db = c.env.CONTROL_DB;
+  const id = c.req.param("id");
+  const tenant = await one<{ id: string }>(db, "SELECT id FROM tenants WHERE id = ?", id);
+  if (!tenant) throw new ApiError("TENANT_NOT_FOUND", 404);
+  const users = await all(
+    db,
+    `SELECT u.id, u.email, u.name, u.is_owner, u.is_active, u.must_change_password, u.last_login_at, u.created_at
+       FROM portal_users u WHERE u.tenant_id = ? ORDER BY u.is_owner DESC, u.created_at`,
+    id,
+  );
+  const grants = await all(
+    db,
+    `SELECT g.id, g.portal_user_id, g.app_instance_id, g.access_level, g.created_at, g.revoked_at,
+            ai.app_key, ac.name AS app_name
+       FROM hub_app_grants g
+       JOIN app_instances ai ON ai.id = g.app_instance_id
+       LEFT JOIN app_catalog ac ON ac.key = ai.app_key
+      WHERE g.tenant_id = ? ORDER BY g.created_at DESC`,
+    id,
+  );
+  return ok(c as never, { users, grants });
+});
+
 export default tenants;

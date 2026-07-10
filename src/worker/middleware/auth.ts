@@ -62,6 +62,17 @@ export const portalAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
+/**
+ * Chặn route hub chỉ dành cho OWNER (quản nhân viên/cấp app — BRD_HUB_SSO §6).
+ * Member gọi → 403 (enforce SERVER, không chỉ ẩn UI). Dùng SAU portalAuth.
+ */
+export const requireOwner: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const pu = c.get("portalUser");
+  if (!pu) throw new ApiError("UNAUTHENTICATED", 401);
+  if (!pu.is_owner) throw new ApiError("FORBIDDEN", 403, "Chỉ chủ tài khoản mới thực hiện được thao tác này.");
+  await next();
+};
+
 /** Auth executor provisioning (scripts/provision.mjs) — so token constant-time. */
 export const provisionerAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   const want = c.env.PROVISIONER_TOKEN;

@@ -18,6 +18,8 @@ export type Env = {
   SETUP_TOKEN?: string;
   /** Khóa PRIVATE Ed25519 ký license (PKCS8 base64). Tenant chỉ giữ public key. Bất biến #3. */
   LICENSE_PRIVATE_KEY?: string;
+  /** Khóa PRIVATE Ed25519 ký SSO ticket Hub (PKCS8 base64) — RIÊNG khỏi key license. */
+  SSO_PRIVATE_KEY?: string;
   /** payOS: verify webhook + tạo payment link. */
   PAYOS_CLIENT_ID?: string;
   PAYOS_API_KEY?: string;

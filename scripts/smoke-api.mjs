@@ -14,8 +14,19 @@
  *
  * Secrets khớp .dev.vars (dev-*). KHÔNG dùng cho môi trường thật.
  */
-import { spawn } from "node:child_process";
-import { createHmac } from "node:crypto";
+import { spawn, execSync } from "node:child_process";
+import { createHmac, createPrivateKey, createPublicKey, pbkdf2Sync, randomBytes, verify as edVerify } from "node:crypto";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+function devVar(key) {
+  const file = join(ROOT, ".dev.vars");
+  if (!existsSync(file)) return undefined;
+  const m = readFileSync(file, "utf8").match(new RegExp(`^${key}=(.+)$`, "m"));
+  return m?.[1]?.trim();
+}
 
 const PORT = 8799;
 const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
@@ -65,8 +76,16 @@ async function main() {
   // Spawn wrangler dev nếu chưa có server (BASE_URL đặt sẵn thì dùng luôn).
   let dev = null;
   if (!process.env.BASE_URL) {
-    console.log(`Khởi động wrangler dev :${PORT}...`);
-    dev = spawn("npx", ["wrangler", "dev", "--port", String(PORT)], {
+    console.log(`Khởi động wrangler dev :${PORT} (config STAGING — wrangler.toml prod có custom domain,`);
+    console.log(`dev local sẽ giả lập hostname admin.gpcds.site và dính middleware 301 redirect)...`);
+    // Local D1 của config staging (appweb-control-staging) — chạy đủ migrations (idempotent;
+    // ALTER của 0004 fail khi chạy lại → nuốt lỗi).
+    for (const f of ["0001_init.sql", "0002_signups.sql", "0003_catalog_public.sql", "0004_hub_sso.sql"]) {
+      try {
+        execSync(`npx wrangler d1 execute appweb-control-staging -c wrangler.staging.toml --local --file=./migrations/control/${f}`, { cwd: ROOT, stdio: "ignore" });
+      } catch { /* đã áp trước đó */ }
+    }
+    dev = spawn("npx", ["wrangler", "dev", "-c", "wrangler.staging.toml", "--port", String(PORT)], {
       cwd: new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]):/, "$1:"),
       shell: true, stdio: "ignore", detached: false,
     });
@@ -191,6 +210,108 @@ async function main() {
 
     const audit = await req("GET", "/api/admin/audit?action=tenant.", { token: sa });
     check("audit log có vết tenant.*", (audit.json?.data?.items ?? []).length > 0);
+
+    // -----------------------------------------------------------------------
+    // Hub cổng ứng dụng + SSO (BRD_HUB_SSO §6): ma trận quyền owner/member +
+    // ticket Ed25519 đúng khuôn. Seed owner + instance thẳng vào D1 local
+    // (portal user chưa có API tạo — giống cách seed thật ở provisioning).
+    // -----------------------------------------------------------------------
+    console.log("\n— Hub + SSO —");
+    const pepper = devVar("PASSWORD_SALT") ?? "dev-pepper";
+    const ownerEmail = `owner-${uniq}@smoke.vn`;
+    const ownerPw = "OwnerSmoke#2026";
+    const salt = randomBytes(16);
+    const pwHash = `pbkdf2$100000$${salt.toString("base64")}$${pbkdf2Sync(ownerPw + pepper, salt, 100000, 32, "sha256").toString("base64")}`;
+    const nowIso = new Date().toISOString();
+    const instId = `ins_smk${uniq}`;
+    const seedSql = [
+      `INSERT INTO portal_users (id, tenant_id, email, name, password_hash, is_owner, must_change_password, is_active, created_at, updated_at) VALUES ('pou_smk${uniq}', '${tenantId}', '${ownerEmail}', 'Owner Smoke', '${pwHash}', 1, 0, 1, '${nowIso}', '${nowIso}');`,
+      `INSERT INTO app_instances (id, tenant_id, app_key, runtime_kind, deploy_status, base_url, created_at, updated_at) VALUES ('${instId}', '${tenantId}', 'ketoan-smk', 'legacy_worker', 'healthy', 'https://smoke-app.example.com', '${nowIso}', '${nowIso}');`,
+    ].join("\n");
+    const seedFile = join(ROOT, "scripts", ".smoke-hub-seed.sql");
+    writeFileSync(seedFile, seedSql);
+    try {
+      execSync("npx wrangler d1 execute appweb-control-staging -c wrangler.staging.toml --local --file=./scripts/.smoke-hub-seed.sql", { cwd: ROOT, stdio: "ignore" });
+    } finally {
+      unlinkSync(seedFile);
+    }
+
+    const oLogin = await req("POST", "/api/portal/auth/login", { body: { email: ownerEmail, password: ownerPw } });
+    check("owner login portal → 200 + is_owner", oLogin.status === 200 && oLogin.json?.data?.user?.is_owner === 1, `status=${oLogin.status}`);
+    const ot = oLogin.json?.data?.token;
+
+    const oDesk = await req("GET", "/api/portal/desk", { token: ot });
+    const oTile = (oDesk.json?.data?.items ?? []).find((i) => i.id === instId);
+    check("desk owner thấy app (access admin)", !!oTile && oTile.access_level === "admin");
+
+    const oLaunch = await req("POST", "/api/portal/sso/launch", { token: ot, body: { app_instance_id: instId } });
+    const launchUrl = oLaunch.json?.data?.launch_url ?? "";
+    check("owner launch → 200 + #ticket=", oLaunch.status === 200 && launchUrl.includes("/sso#ticket="), `status=${oLaunch.status}`);
+
+    // Verify ticket đúng khuôn + đúng chữ ký (public key suy từ SSO_PRIVATE_KEY dev).
+    let ticketOk = false, ticketPayload = null;
+    try {
+      const ticket = launchUrl.split("#ticket=")[1];
+      const [pB64, sB64] = ticket.split(".");
+      const payloadBytes = Buffer.from(pB64, "base64url");
+      ticketPayload = JSON.parse(payloadBytes.toString("utf8"));
+      const ssoPriv = createPrivateKey({ key: Buffer.from(devVar("SSO_PRIVATE_KEY"), "base64"), format: "der", type: "pkcs8" });
+      ticketOk = edVerify(null, payloadBytes, createPublicKey(ssoPriv), Buffer.from(sB64, "base64url"));
+    } catch { ticketOk = false; }
+    check("ticket chữ ký Ed25519 hợp lệ", ticketOk);
+    check(
+      "ticket payload đúng (aud/email/TTL 120s/admin)",
+      ticketPayload?.aud === `ketoan-smk:smoke-${uniq}` && ticketPayload?.email === ownerEmail
+        && ticketPayload?.exp - ticketPayload?.iat === 120 && ticketPayload?.accessLevel === "admin" && ticketPayload?.iss === "kairo-platform",
+      JSON.stringify({ aud: ticketPayload?.aud, lvl: ticketPayload?.accessLevel }),
+    );
+
+    const invite = await req("POST", "/api/portal/members", { token: ot, body: { email: `nv-${uniq}@smoke.vn`, name: "NV Smoke" } });
+    check("owner mời member → 201 + mật khẩu tạm", invite.status === 201 && typeof invite.json?.data?.temp_password === "string");
+    const memberId = invite.json?.data?.id;
+    const mLogin = await req("POST", "/api/portal/auth/login", { body: { email: `nv-${uniq}@smoke.vn`, password: invite.json?.data?.temp_password } });
+    check("member login bằng mật khẩu tạm → 200", mLogin.status === 200, `status=${mLogin.status}`);
+    const mt = mLogin.json?.data?.token;
+
+    const mDesk0 = await req("GET", "/api/portal/desk", { token: mt });
+    check("desk member CHƯA cấp → rỗng", mDesk0.status === 200 && (mDesk0.json?.data?.items ?? []).length === 0);
+    const mLaunch0 = await req("POST", "/api/portal/sso/launch", { token: mt, body: { app_instance_id: instId } });
+    check("member launch chưa cấp → 403", mLaunch0.status === 403);
+    const mMembers = await req("GET", "/api/portal/members", { token: mt });
+    check("member gọi API quản nhân viên → 403 (requireOwner)", mMembers.status === 403);
+    const mOverview = await req("GET", "/api/portal/overview", { token: mt });
+    const mInvoices = await req("GET", "/api/portal/invoices", { token: mt });
+    check("member xem overview/hóa đơn → 403 (owner-only)", mOverview.status === 403 && mInvoices.status === 403);
+
+    const g1 = await req("POST", `/api/portal/members/${memberId}/grants`, { token: ot, body: { app_instance_id: instId, access_level: "member" } });
+    check("owner cấp app → 201", g1.status === 201, `status=${g1.status}`);
+    const g2 = await req("POST", `/api/portal/members/${memberId}/grants`, { token: ot, body: { app_instance_id: instId, access_level: "admin" } });
+    check("cấp trùng → 409 GRANT_EXISTS", g2.status === 409 && g2.json?.error?.code === "GRANT_EXISTS");
+
+    const mDesk1 = await req("GET", "/api/portal/desk", { token: mt });
+    const mTile = (mDesk1.json?.data?.items ?? []).find((i) => i.id === instId);
+    check("desk member sau cấp → thấy app (member)", !!mTile && mTile.access_level === "member");
+    const mLaunch1 = await req("POST", "/api/portal/sso/launch", { token: mt, body: { app_instance_id: instId } });
+    let mLvl = null;
+    try {
+      mLvl = JSON.parse(Buffer.from(mLaunch1.json?.data?.launch_url.split("#ticket=")[1].split(".")[0], "base64url").toString("utf8")).accessLevel;
+    } catch { /* fail bên dưới */ }
+    check("member launch → 200 + ticket accessLevel=member", mLaunch1.status === 200 && mLvl === "member");
+
+    const grantId = g1.json?.data?.id;
+    const rv = await req("POST", `/api/portal/members/${memberId}/grants/${grantId}/revoke`, { token: ot, body: { reason: "Smoke thu hồi" } });
+    const mLaunch2 = await req("POST", "/api/portal/sso/launch", { token: mt, body: { app_instance_id: instId } });
+    check("thu hồi grant → member launch 403", rv.status === 200 && mLaunch2.status === 403);
+
+    const lk = await req("POST", `/api/portal/members/${memberId}/lock`, { token: ot, body: { reason: "Smoke khóa" } });
+    const mDesk2 = await req("GET", "/api/portal/desk", { token: mt });
+    check("khóa member → phiên chết ngay (401)", lk.status === 200 && mDesk2.status === 401);
+
+    const hubUsers = await req("GET", `/api/admin/tenants/${tenantId}/hub-users`, { token: sa });
+    check(
+      "admin xem hub-users (read-only) → users+grants",
+      hubUsers.status === 200 && (hubUsers.json?.data?.users ?? []).length >= 2 && (hubUsers.json?.data?.grants ?? []).length >= 1,
+    );
 
     console.log(`\nKẾT QUẢ: ${pass} PASS / ${fail} FAIL`);
     if (fail) { console.log("Fail:", failures.join(" | ")); process.exitCode = 1; }

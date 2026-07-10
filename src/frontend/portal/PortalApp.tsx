@@ -15,6 +15,7 @@ import SupportScreen from "./screens/SupportScreen";
 import SupportDetailScreen from "./screens/SupportDetailScreen";
 import PlansScreen from "./screens/PlansScreen";
 import CompanyScreen from "./screens/CompanyScreen";
+import MembersScreen from "./screens/MembersScreen";
 
 export const PORTAL_ME_KEY = ["portal", "me"] as const;
 
@@ -79,11 +80,17 @@ export default function PortalApp() {
     <PortalShell me={me}>
       <Routes>
         <Route path="/" element={<OverviewScreen me={me} />} />
-        <Route path="/invoices" element={<PortalInvoicesScreen />} />
-        <Route path="/invoices/:id" element={<PortalInvoiceDetailScreen />} />
+        {/* Owner-only (member vào thẳng URL → BE cũng 403 từ requireOwner). */}
+        {me.user.is_owner === 1 && (
+          <>
+            <Route path="/invoices" element={<PortalInvoicesScreen />} />
+            <Route path="/invoices/:id" element={<PortalInvoiceDetailScreen />} />
+            <Route path="/plans" element={<PlansScreen />} />
+            <Route path="/members" element={<MembersScreen />} />
+          </>
+        )}
         <Route path="/support" element={<SupportScreen />} />
         <Route path="/support/:id" element={<SupportDetailScreen />} />
-        <Route path="/plans" element={<PlansScreen />} />
         <Route path="/company" element={<CompanyScreen me={me} />} />
         <Route path="*" element={<Navigate to="/portal" replace />} />
       </Routes>
