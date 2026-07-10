@@ -1,5 +1,10 @@
 # Changelog — Platform Admin
 
+## 0.4.1 — 2026-07-10 (HOTFIX: admin/portal kẹt skeleton vô hạn khi chưa đăng nhập)
+- **Bug**: khách chưa có phiên vào admin.kairo.vn (hoặc /portal) → `me` 401 → apiClient bắn `SESSION_EXPIRED_EVENT` → handler `onExpired` reset query vô điều kiện → refetch `me` → 401 → lặp vô hạn, màn Login không bao giờ hiện (kẹt 3 skeleton).
+- **Fix**: `AdminApp.tsx` + `PortalApp.tsx` — `onExpired` chỉ toast + reset khi `hadUser` (phiên hết hạn GIỮA CHỪNG); 401 lần đầu của khách vãng lai để query settle error → ra màn Login bình thường.
+- Smoke staging headless Chrome: form Đăng nhập render đủ (trước fix: 3 skeleton vĩnh viễn). Verify xanh. Backup `appweb-control` trước deploy prod.
+
 ## 0.4.0 — 2026-07-10 (Landing bán hàng + đăng ký thật)
 - **Landing công khai `/landing`** (alias `/dang-ky`): hero + lưới 9 phân hệ THẬT của hệ sinh thái (Kế toán/Kho/Gym/Spa/Nhà trọ/Điểm danh QR/Phòng khám/F&B + Sản xuất nhựa "sắp ra mắt"), số liệu nỗi đau có ghi nguồn (ITG), bảng giá 149/299/499k + năm tặng 2 tháng + bundle −20%, form đăng ký dùng thử 14 ngày.
 - **Đăng ký THẬT**: `POST /api/public/signup` (endpoint public duy nhất) — zod validate SĐT VN, honeypot `website` (bot → nhận giả vờ OK, đánh dấu `spam`), rate-limit 5 lượt/giờ/IP, ghi `signups` (migration `0002_signups.sql`) + audit `signup.create`.

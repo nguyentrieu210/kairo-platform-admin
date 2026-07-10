@@ -45,10 +45,11 @@ export default function AdminApp() {
     const onExpired = (e: Event) => {
       const kind = (e as CustomEvent<{ kind: SessionKind }>).detail?.kind;
       if (kind !== "admin") return;
-      if (hadUser.current) {
-        hadUser.current = false;
-        toast.error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
-      }
+      // Chỉ xử lý khi ĐÃ có phiên. Khách vãng lai me 401 mà cũng reset thì
+      // resetQueries refetch me → 401 → event → reset… lặp vô hạn, kẹt skeleton.
+      if (!hadUser.current) return;
+      hadUser.current = false;
+      toast.error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
       queryClient.removeQueries({ queryKey: ["admin"] });
       void queryClient.resetQueries({ queryKey: ADMIN_ME_KEY });
     };

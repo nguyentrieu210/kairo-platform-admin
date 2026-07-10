@@ -49,7 +49,7 @@ binding = "DISPATCH_MAP"
 id = "36649df3ccd54c33b88fa5101a505a03"
 
 [vars]
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.4.1"
 PORTAL_HOST = "id.gpcds.site"
 
 # Cron dunning + lifecycle + backup queue + health: 2 lượt/ngày (07:00 & 14:00 giờ VN) — idempotent + bù lỡ.
