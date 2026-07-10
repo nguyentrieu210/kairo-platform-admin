@@ -30,11 +30,17 @@ const app = new Hono<AppEnv>();
 app.onError((e, c) => fromError(c as never, e));
 
 // admin.gpcds.site đã dời về admin.kairo.vn (đồng bộ brand Kairo) — 301 toàn bộ.
+// Host cổng khách (id.*): vào gốc "/" → /portal (SPA hub nằm dưới path /portal).
+const PORTAL_HOSTS = new Set(["id.kairo.vn", "id.gpcds.site"]);
 app.use("*", async (c, next) => {
   const url = new URL(c.req.url);
   if (url.hostname === "admin.gpcds.site") {
     url.hostname = "admin.kairo.vn";
     return c.redirect(url.toString(), 301);
+  }
+  if (PORTAL_HOSTS.has(url.hostname) && url.pathname === "/") {
+    url.pathname = "/portal";
+    return c.redirect(url.toString(), 302);
   }
   return next();
 });

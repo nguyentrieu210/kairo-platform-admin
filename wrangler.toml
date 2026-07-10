@@ -24,6 +24,11 @@ custom_domain = true
 pattern = "id.gpcds.site"
 custom_domain = true
 
+# Hub cổng ứng dụng (Kairo Desk) theo brand — link chính cho khách (user chốt 2026-07-10).
+[[routes]]
+pattern = "id.kairo.vn"
+custom_domain = true
+
 [[routes]]
 pattern = "kairo.vn"
 custom_domain = true
