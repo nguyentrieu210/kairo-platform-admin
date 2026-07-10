@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { api, ApiError, setSessionToken } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,18 +57,23 @@ export default function PortalLogin({ onLoggedIn }: { onLoggedIn: () => void }) 
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4">
+      {/* Nền brand Kairo — đồng bộ landing kairo.vn (#1B4DFF + sky trên nền sáng). */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/15 blur-3xl dark:bg-primary/10" />
-        <div className="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-success/15 blur-3xl dark:bg-success/10" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1B4DFF]/[0.07] via-transparent to-sky-400/10" />
+        <div className="absolute -top-32 left-1/2 h-96 w-[560px] -translate-x-1/2 rounded-full bg-[#1B4DFF]/15 blur-3xl" />
+        <div className="absolute -bottom-40 -right-24 h-80 w-80 rounded-full bg-sky-400/15 blur-3xl" />
       </div>
 
-      <Card className="relative w-full max-w-sm shadow-soft">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 grid h-12 w-12 place-items-center rounded-app bg-gradient-to-br from-primary to-success text-primary-foreground shadow-soft">
-            <Sparkles className="h-6 w-6" aria-hidden />
-          </div>
-          <CardTitle className="text-lg">Cổng khách hàng AppWeb</CardTitle>
-          <CardDescription>Xem dịch vụ đang thuê, hóa đơn &amp; thanh toán, gửi hỗ trợ</CardDescription>
+      <div className="relative w-full max-w-sm">
+        <div className="mb-5 flex items-center justify-center gap-2.5">
+          <span className="grid size-11 place-items-center rounded-xl bg-gradient-to-br from-[#1B4DFF] to-sky-500 text-lg font-black text-white shadow-lg shadow-blue-500/25">K</span>
+          <span className="text-2xl font-bold tracking-tight">Kairo<span className="text-[#1B4DFF]"> ID</span></span>
+        </div>
+
+      <Card className="relative w-full rounded-2xl border-slate-200/80 shadow-xl shadow-blue-500/[0.07]">
+        <CardHeader className="items-center pb-4 text-center">
+          <CardTitle className="text-[17px]">Cổng ứng dụng doanh nghiệp</CardTitle>
+          <CardDescription>Một đăng nhập — mở mọi phần mềm công ty bạn đang dùng</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
@@ -133,7 +138,7 @@ export default function PortalLogin({ onLoggedIn }: { onLoggedIn: () => void }) 
               <button
                 type="button"
                 className="hover:text-foreground hover:underline"
-                onClick={() => toast.info("Liên hệ hỗ trợ AppWeb để được đặt lại mật khẩu (hotline/Zalo trong hợp đồng).")}
+                onClick={() => toast.info("Liên hệ hỗ trợ Kairo để được đặt lại mật khẩu (hotline/Zalo trong hợp đồng).")}
               >
                 Quên mật khẩu?
               </button>
@@ -141,6 +146,11 @@ export default function PortalLogin({ onLoggedIn }: { onLoggedIn: () => void }) 
           </form>
         </CardContent>
       </Card>
+
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">
+          Một sản phẩm của <a href="https://kairo.vn" target="_blank" rel="noreferrer" className="font-medium text-[#1B4DFF] hover:underline">Kairo Platform</a>
+        </p>
+      </div>
     </div>
   );
 }

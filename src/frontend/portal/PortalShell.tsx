@@ -40,12 +40,14 @@ export function PortalShell({ me, children }: { me: PortalMe; children: ReactNod
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-card/80 backdrop-blur-md">
         <div className="mx-auto flex h-[52px] max-w-2xl items-center gap-2.5 px-4">
-          <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-gradient-to-br from-primary to-success text-xs font-bold text-primary-foreground">A</div>
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#1B4DFF] to-sky-500 text-[13px] font-black text-white shadow-sm">K</div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13.5px] font-semibold leading-tight">{me.tenant.name}</div>
-            <div className="text-[11px] leading-tight text-muted-foreground">{me.user.name}</div>
+            <div className="truncate text-[13.5px] font-semibold leading-tight">
+              Kairo<span className="text-[#1B4DFF]"> ID</span>
+            </div>
+            <div className="truncate text-[11px] leading-tight text-muted-foreground">{me.tenant.name} · {me.user.name}</div>
           </div>
           <StatusBadge value={me.tenant.status} map={TENANT_STATUS} className="text-[10.5px]" />
           <Button variant="ghost" size="icon" aria-label="Đăng xuất" onClick={() => logout.mutate()}>
@@ -57,7 +59,7 @@ export function PortalShell({ me, children }: { me: PortalMe; children: ReactNod
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-24 pt-4">{children}</main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-card/80 backdrop-blur-md"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Điều hướng chính"
       >
