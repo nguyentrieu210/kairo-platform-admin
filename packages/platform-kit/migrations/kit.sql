@@ -35,3 +35,11 @@ CREATE TABLE IF NOT EXISTS reset_tokens (
   created_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_reset_tokens_email ON reset_tokens (email, used);
+
+-- SSO Hub (TECHNICAL_DESIGN_HUB_SSO.md §4): jti của ticket đã dùng — PRIMARY KEY nên
+-- INSERT trùng ném lỗi ngay (NGUYÊN TỬ, cùng pattern seen_nonces). TTL ticket 120s
+-- → bảng luôn nhỏ; handler tự DELETE dòng hết hạn trước mỗi INSERT.
+CREATE TABLE IF NOT EXISTS sso_consumed_jti (
+  jti_hash   TEXT PRIMARY KEY,
+  expires_at TEXT NOT NULL
+);
