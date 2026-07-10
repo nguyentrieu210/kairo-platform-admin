@@ -11,11 +11,11 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "auto",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon.svg", "favicon.svg"],
       manifest: {
-        name: "Toka Kế toán",
-        short_name: "Kế toán",
-        description: "Phần mềm kế toán doanh nghiệp — nhân bản UX MISA trên nền REST/D1 sạch.",
+        name: "Kairo Platform",
+        short_name: "Kairo",
+        description: "Hệ sinh thái phần mềm quản trị doanh nghiệp Việt: Kế toán TT99, Kho, Sản xuất, Bán hàng.",
         lang: "vi",
         dir: "ltr",
         start_url: "/",
