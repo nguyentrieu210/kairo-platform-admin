@@ -8,13 +8,23 @@ directory = "./dist/frontend"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Control plane (PlatformAdmin) + Customer Portal chạy chung Worker này.
+# Control plane (PlatformAdmin) + Customer Portal + Landing Kairo chạy chung Worker này.
+# admin.gpcds.site + kairo.vn (apex): còn bản ghi DNS cũ chiếm chỗ (100117) — xóa tay trong
+# dashboard rồi deploy lại là gắn được; www.kairo.vn + id.gpcds.site đã gắn OK.
 [[routes]]
 pattern = "admin.gpcds.site"
 custom_domain = true
 
 [[routes]]
 pattern = "id.gpcds.site"
+custom_domain = true
+
+[[routes]]
+pattern = "kairo.vn"
+custom_domain = true
+
+[[routes]]
+pattern = "www.kairo.vn"
 custom_domain = true
 
 # CONTROL_DB — DB control plane duy nhất (appweb-control).
@@ -34,7 +44,7 @@ binding = "DISPATCH_MAP"
 id = "36649df3ccd54c33b88fa5101a505a03"
 
 [vars]
-APP_VERSION = "0.3.1"
+APP_VERSION = "0.4.0"
 PORTAL_HOST = "id.gpcds.site"
 
 # Cron dunning + lifecycle + backup queue + health: 2 lượt/ngày (07:00 & 14:00 giờ VN) — idempotent + bù lỡ.
