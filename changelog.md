@@ -1,5 +1,11 @@
 # Changelog — Platform Admin
 
+## 0.4.0 — 2026-07-10 (Landing bán hàng + đăng ký thật)
+- **Landing công khai `/landing`** (alias `/dang-ky`): hero + lưới 9 phân hệ THẬT của hệ sinh thái (Kế toán/Kho/Gym/Spa/Nhà trọ/Điểm danh QR/Phòng khám/F&B + Sản xuất nhựa "sắp ra mắt"), số liệu nỗi đau có ghi nguồn (ITG), bảng giá 149/299/499k + năm tặng 2 tháng + bundle −20%, form đăng ký dùng thử 14 ngày.
+- **Đăng ký THẬT**: `POST /api/public/signup` (endpoint public duy nhất) — zod validate SĐT VN, honeypot `website` (bot → nhận giả vờ OK, đánh dấu `spam`), rate-limit 5 lượt/giờ/IP, ghi `signups` (migration `0002_signups.sql`) + audit `signup.create`.
+- **Màn admin "Đăng ký mới"** (`/dang-ky-moi`): danh sách lead, bấm gọi `tel:`, đổi trạng thái Mới → Đã liên hệ → Đã chốt/Spam (PATCH, role operator/billing_admin/super_admin) + audit.
+- Smoke staging: signup 201 + lưu đúng, honeypot vào `spam`, admin list thấy lead. Verify xanh.
+
 ## 0.3.2 — 2026-07-10 (PROD infra — chờ DNS)
 - Tạo hạ tầng PRODUCTION: D1 `appweb-control` (id `6e119b41…`, đã migrate 31 bảng) + R2 `appweb-control-files` + KV `36649df3…`; điền wrangler.toml (hết REPLACE_ME), APP_VERSION 0.3.1.
 - Worker `platform-admin-prod` đã upload + cron chạy; **6 secrets PROD đã đặt** (sinh mới, lưu `.env.production.local` cùng keypair license PROD + mật khẩu bootstrap super_admin; payOS/SePay đang placeholder — [TÍCH HỢP] thay key thật).

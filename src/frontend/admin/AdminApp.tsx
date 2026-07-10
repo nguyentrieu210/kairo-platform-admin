@@ -21,6 +21,7 @@ import TicketsScreen from "./screens/TicketsScreen";
 import TicketDetailScreen from "./screens/TicketDetailScreen";
 import AuditScreen from "./screens/AuditScreen";
 import OpsScreen from "./screens/OpsScreen";
+import SignupsScreen from "./screens/SignupsScreen";
 
 export const ADMIN_ME_KEY = ["admin", "me"] as const;
 
@@ -84,6 +85,7 @@ export default function AdminApp() {
     <AdminShell user={user}>
       <Routes>
         <Route path="/" element={<DashboardScreen user={user} />} />
+        <Route path="/dang-ky-moi" element={<SignupsScreen user={user} />} />
         <Route path="/khach-hang" element={<TenantsScreen user={user} />} />
         <Route path="/khach-hang/:id" element={<TenantDetailScreen user={user} />} />
         <Route path="/hoa-don" element={<InvoicesScreen user={user} />} />

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Activity, Banknote, BellRing, Building2, ChevronLeft, LayoutDashboard, LifeBuoy, Loader2,
-  LogOut, Moon, Package, ReceiptText, Repeat, Rocket, ScrollText, Search, Sun, SunMoon,
+  LogOut, Moon, Package, ReceiptText, Repeat, Rocket, ScrollText, Search, Sun, SunMoon, UserPlus,
 } from "lucide-react";
 import { api, setSessionToken } from "@/lib/apiClient";
 import type { AdminUser } from "@/lib/types";
@@ -27,6 +27,7 @@ const SIDEBAR_KEY = "pa_sidebar_collapsed";
 
 export const ADMIN_NAV = [
   { to: "/", label: "Tổng quan", icon: LayoutDashboard, end: true },
+  { to: "/dang-ky-moi", label: "Đăng ký mới", icon: UserPlus },
   { to: "/khach-hang", label: "Khách hàng", icon: Building2 },
   { to: "/thue-bao", label: "Thuê bao & bán mới", icon: Repeat },
   { to: "/hoa-don", label: "Hóa đơn", icon: ReceiptText },

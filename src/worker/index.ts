@@ -18,6 +18,7 @@ import opsRoutes from "./routes/ops";
 import ticketRoutes from "./routes/tickets";
 import auditRoutes from "./routes/audit";
 import portalRoutes from "./routes/portal";
+import { publicRoutes, adminSignupRoutes } from "./routes/public";
 
 /**
  * PlatformAdmin — control plane AppWeb (admin.gpcds.site) + Customer Portal (id.gpcds.site).
@@ -63,6 +64,11 @@ app.route("/api/admin/jobs", jobRoutes);
 app.route("/api/admin", opsRoutes); // /usage, /instances/…, /backups, /licenses/… (SAU jobs!)
 app.route("/api/admin/tickets", ticketRoutes);
 app.route("/api/admin/audit", auditRoutes);
+
+app.route("/api/admin/signups", adminSignupRoutes);
+
+// Đăng ký từ landing công khai — endpoint public DUY NHẤT (honeypot + rate-limit trong route).
+app.route("/api/public", publicRoutes);
 
 // Customer Portal API — portalAuth, scope cứng tenant_id.
 app.route("/api/portal", portalRoutes);
