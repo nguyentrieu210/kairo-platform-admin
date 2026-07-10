@@ -5,21 +5,24 @@ import {
 } from "lucide-react";
 
 /**
- * Landing bán hàng công khai của hệ sinh thái — đăng ký THẬT (POST /api/public/signup).
+ * Landing bán hàng công khai của KAIRO PLATFORM — đăng ký THẬT (POST /api/public/signup).
+ * Nền sáng 2 màu theo app Kế toán: primary #1B4DFF + info sky #0EA5E9 trên nền #F6F7F9.
  * Không số liệu bịa: app kê dưới đây là app ĐANG CHẠY THẬT; số liệu ngành có ghi nguồn.
  * Trang public đứng độc lập (fetch trần, không dùng session admin/portal).
  */
 
+const BLUE = "#1B4DFF";
+
 const APPS = [
-  { key: "ketoan", icon: Calculator, name: "Kế toán", desc: "Chuẩn TT99/2025, UX kiểu MISA, kế toán kép, BCTC B01/B02", live: true, color: "bg-blue-600" },
+  { key: "ketoan", icon: Calculator, name: "Kế toán", desc: "Chuẩn TT99/2025, UX kiểu MISA, kế toán kép, BCTC B01/B02", live: true, color: "bg-[#1B4DFF]" },
   { key: "kho", icon: Warehouse, name: "Quản lý kho", desc: "Nhập–Xuất–Tồn đa kho, giá vốn bình quân, phiếu 01/02-VT", live: true, color: "bg-emerald-600" },
   { key: "san-xuat-nhua", icon: Factory, name: "Sản xuất nhựa", desc: "Lệnh SX, ca máy, khuôn đếm shot, phế/tái sinh, giá thành", live: false, color: "bg-slate-700" },
-  { key: "gym", icon: Dumbbell, name: "Phòng gym", desc: "Hội viên, gói tập, booking PT, hoa hồng", live: true, color: "bg-orange-600" },
-  { key: "spa", icon: Sparkles, name: "Spa tại nhà", desc: "Đặt lịch on-demand, điều phối KTV, combo thẻ tiền", live: true, color: "bg-pink-600" },
+  { key: "gym", icon: Dumbbell, name: "Phòng gym", desc: "Hội viên, gói tập, booking PT, hoa hồng", live: true, color: "bg-orange-500" },
+  { key: "spa", icon: Sparkles, name: "Spa tại nhà", desc: "Đặt lịch on-demand, điều phối KTV, combo thẻ tiền", live: true, color: "bg-pink-500" },
   { key: "nha-tro", icon: Home, name: "Nhà trọ", desc: "Phòng, điện nước, hóa đơn tự động, cổng khách thuê", live: true, color: "bg-teal-600" },
   { key: "diem-danh", icon: QrCode, name: "Điểm danh QR", desc: "Chuỗi trung tâm thể thao, check-in QR, chuyên cần", live: true, color: "bg-violet-600" },
   { key: "phong-kham", icon: Stethoscope, name: "Phòng khám", desc: "Giao việc, quy trình dịch vụ thẩm mỹ", live: true, color: "bg-cyan-600" },
-  { key: "fnb", icon: CupSoda, name: "Cà phê / trà sữa", desc: "POS, menu, nguyên liệu trừ theo công thức", live: true, color: "bg-amber-600" },
+  { key: "fnb", icon: CupSoda, name: "Cà phê / trà sữa", desc: "POS, menu, nguyên liệu trừ theo công thức", live: true, color: "bg-amber-500" },
 ] as const;
 
 const PAINS = [
@@ -71,20 +74,20 @@ export default function LandingScreen() {
   const scrollToForm = () => document.getElementById("dang-ky")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="min-h-dvh scroll-smooth bg-slate-950 text-slate-100">
+    <div className="min-h-dvh scroll-smooth bg-[#F6F7F9] text-slate-900">
       {/* ===== Nav ===== */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-sm font-black text-white">T</span>
-            <span className="text-lg font-bold tracking-tight">Toka<span className="text-sky-400"> Suite</span></span>
+            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#1B4DFF] to-sky-500 text-sm font-black text-white">K</span>
+            <span className="text-lg font-bold tracking-tight">Kairo<span className="text-[#1B4DFF]"> Platform</span></span>
           </div>
-          <nav className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-            <a href="#phan-he" className="hover:text-white">Phân hệ</a>
-            <a href="#vi-sao" className="hover:text-white">Vì sao Toka</a>
-            <a href="#bang-gia" className="hover:text-white">Bảng giá</a>
+          <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex">
+            <a href="#phan-he" className="hover:text-slate-900">Phân hệ</a>
+            <a href="#vi-sao" className="hover:text-slate-900">Vì sao Kairo</a>
+            <a href="#bang-gia" className="hover:text-slate-900">Bảng giá</a>
           </nav>
-          <button onClick={scrollToForm} className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-400">
+          <button onClick={scrollToForm} className="rounded-lg bg-[#1B4DFF] px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">
             Dùng thử miễn phí
           </button>
         </div>
@@ -93,36 +96,37 @@ export default function LandingScreen() {
       {/* ===== Hero ===== */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-sky-600/20 blur-3xl" />
-          <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1B4DFF]/10 via-transparent to-sky-400/10" />
+          <div className="absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-[#1B4DFF]/15 blur-3xl" />
+          <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl" />
         </div>
         <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 text-center md:pt-24">
-          <p className="mx-auto mb-4 w-fit rounded-full border border-sky-500/30 bg-sky-500/10 px-4 py-1.5 text-xs font-medium text-sky-300">
+          <p className="mx-auto mb-4 w-fit rounded-full border border-[#1B4DFF]/25 bg-[#1B4DFF]/5 px-4 py-1.5 text-xs font-medium text-[#1B4DFF]">
             Hệ sinh thái phần mềm quản trị cho doanh nghiệp Việt
           </p>
           <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
-            Vận hành cả doanh nghiệp trên <span className="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">một nền tảng</span>
+            Vận hành cả doanh nghiệp trên <span className="bg-gradient-to-r from-[#1B4DFF] to-sky-500 bg-clip-text text-transparent">một nền tảng</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-slate-300 md:text-lg">
+          <p className="mx-auto mt-5 max-w-2xl text-base text-slate-600 md:text-lg">
             Kế toán chuẩn TT99 · Kho · Sản xuất · Bán hàng — mỗi phân hệ là một app tinh gọn,
             dữ liệu của bạn tách riêng 100%, dùng ngay trong ngày, không cần dự án triển khai vài tháng.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <button onClick={scrollToForm} className="inline-flex h-12 items-center gap-2 rounded-xl bg-sky-500 px-7 text-base font-semibold text-white shadow-lg shadow-sky-500/25 transition hover:bg-sky-400">
+            <button onClick={scrollToForm} className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#1B4DFF] px-7 text-base font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:bg-blue-700">
               Đăng ký dùng thử 14 ngày <ArrowRight className="size-4" />
             </button>
-            <a href="#phan-he" className="inline-flex h-12 items-center rounded-xl border border-white/15 px-7 text-base font-medium text-slate-200 transition hover:bg-white/5">
+            <a href="#phan-he" className="inline-flex h-12 items-center rounded-xl border border-slate-300 bg-white px-7 text-base font-medium text-slate-700 transition hover:bg-slate-50">
               Xem các phân hệ
             </a>
           </div>
-          <p className="mt-4 text-xs text-slate-400">Không cần thẻ · Cài đặt trong 24h · Hủy bất cứ lúc nào</p>
+          <p className="mt-4 text-xs text-slate-500">Không cần thẻ · Cài đặt trong 24h · Hủy bất cứ lúc nào</p>
         </div>
       </section>
 
       {/* ===== Lưới phân hệ (kiểu launcher) ===== */}
       <section id="phan-he" className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="text-center text-2xl font-bold md:text-3xl">Một nền tảng — đủ phân hệ cho từng nghề</h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-400">
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500">
           Chọn đúng app cho nghiệp vụ của bạn. Thuê từng app, thêm app thứ hai được giảm 20%.
         </p>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -130,31 +134,31 @@ export default function LandingScreen() {
             <button
               key={a.key}
               onClick={() => { set("interest_app")(a.key); scrollToForm(); }}
-              className="group relative flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center transition hover:border-sky-500/40 hover:bg-white/[0.06]"
+              className="group relative flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-[#1B4DFF]/40 hover:shadow-md"
             >
               {!a.live && (
-                <span className="absolute right-3 top-3 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">Sắp ra mắt</span>
+                <span className="absolute right-3 top-3 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Sắp ra mắt</span>
               )}
               <span className={`grid size-14 place-items-center rounded-2xl ${a.color} text-white shadow-lg transition group-hover:scale-105`}>
                 <a.icon className="size-7" />
               </span>
               <span className="text-sm font-semibold">{a.name}</span>
-              <span className="text-xs leading-relaxed text-slate-400">{a.desc}</span>
+              <span className="text-xs leading-relaxed text-slate-500">{a.desc}</span>
             </button>
           ))}
         </div>
       </section>
 
       {/* ===== Nỗi đau có nguồn ===== */}
-      <section id="vi-sao" className="border-y border-white/10 bg-white/[0.02]">
+      <section id="vi-sao" className="border-y border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="text-center text-2xl font-bold md:text-3xl">Excel đang âm thầm lấy tiền của bạn</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {PAINS.map((p) => (
-              <div key={p.stat} className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
-                <div className="text-4xl font-extrabold text-sky-400">{p.stat}</div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{p.text}</p>
-                <p className="mt-3 text-[11px] text-slate-500">Nguồn: {p.src}</p>
+              <div key={p.stat} className="rounded-2xl border border-slate-200 bg-[#F6F7F9] p-6">
+                <div className="text-4xl font-extrabold text-[#1B4DFF]">{p.stat}</div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">{p.text}</p>
+                <p className="mt-3 text-[11px] text-slate-400">Nguồn: {p.src}</p>
               </div>
             ))}
           </div>
@@ -166,10 +170,10 @@ export default function LandingScreen() {
               { icon: LineChart, t: "Số liệu ra quyết định", d: "Dashboard mỗi sáng: cái gì đang chạy, cái gì sắp trễ, tiền đang ở đâu." },
             ].map((f) => (
               <div key={f.t} className="flex gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-400"><f.icon className="size-4.5" /></span>
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-sky-100 text-sky-600"><f.icon className="size-4.5" /></span>
                 <div>
                   <p className="text-sm font-semibold">{f.t}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{f.d}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">{f.d}</p>
                 </div>
               </div>
             ))}
@@ -180,23 +184,23 @@ export default function LandingScreen() {
       {/* ===== Bảng giá ===== */}
       <section id="bang-gia" className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="text-center text-2xl font-bold md:text-3xl">Bảng giá đơn giản, không phí ẩn</h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-400">
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500">
           Thanh toán theo năm tặng 2 tháng. Thuê từ app thứ hai giảm 20%. Dùng thử 14 ngày miễn phí.
         </p>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {PLANS.map((p) => (
-            <div key={p.name} className={`relative rounded-2xl border p-7 ${p.hot ? "border-sky-500/60 bg-sky-500/[0.07] shadow-xl shadow-sky-500/10" : "border-white/10 bg-white/[0.03]"}`}>
-              {p.hot && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-sky-500 px-3 py-1 text-[11px] font-bold text-white">PHỔ BIẾN NHẤT</span>}
-              <p className="text-sm font-semibold text-slate-300">{p.name}</p>
-              <p className="mt-3"><span className="text-3xl font-extrabold">{p.price}</span> <span className="text-xs text-slate-400">{p.per}</span></p>
+            <div key={p.name} className={`relative rounded-2xl border bg-white p-7 ${p.hot ? "border-[#1B4DFF] shadow-xl shadow-blue-500/10" : "border-slate-200 shadow-sm"}`}>
+              {p.hot && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#1B4DFF] px-3 py-1 text-[11px] font-bold text-white">PHỔ BIẾN NHẤT</span>}
+              <p className="text-sm font-semibold text-slate-600">{p.name}</p>
+              <p className="mt-3"><span className="text-3xl font-extrabold">{p.price}</span> <span className="text-xs text-slate-500">{p.per}</span></p>
               <ul className="mt-5 space-y-2.5">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-slate-300">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-sky-400" /> {f}
+                  <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-sky-500" /> {f}
                   </li>
                 ))}
               </ul>
-              <button onClick={scrollToForm} className={`mt-6 w-full rounded-lg py-2.5 text-sm font-semibold transition ${p.hot ? "bg-sky-500 text-white hover:bg-sky-400" : "border border-white/15 text-slate-200 hover:bg-white/5"}`}>
+              <button onClick={scrollToForm} className={`mt-6 w-full rounded-lg py-2.5 text-sm font-semibold transition ${p.hot ? "bg-[#1B4DFF] text-white hover:bg-blue-700" : "border border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
                 Chọn gói này
               </button>
             </div>
@@ -205,19 +209,19 @@ export default function LandingScreen() {
       </section>
 
       {/* ===== Form đăng ký THẬT ===== */}
-      <section id="dang-ky" className="border-t border-white/10 bg-gradient-to-b from-slate-950 to-slate-900">
+      <section id="dang-ky" className="border-t border-slate-200 bg-gradient-to-b from-white to-[#EEF2FF]">
         <div className="mx-auto max-w-2xl px-4 py-16">
           <h2 className="text-center text-2xl font-bold md:text-3xl">Đăng ký dùng thử miễn phí</h2>
-          <p className="mt-2 text-center text-sm text-slate-400">Để lại thông tin — chúng tôi gọi lại trong 24 giờ làm việc và dựng hệ thống riêng cho bạn.</p>
+          <p className="mt-2 text-center text-sm text-slate-500">Để lại thông tin — chúng tôi gọi lại trong 24 giờ làm việc và dựng hệ thống riêng cho bạn.</p>
 
           {done ? (
-            <div className="mt-10 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-8 text-center">
-              <CheckCircle2 className="mx-auto size-12 text-emerald-400" />
-              <p className="mt-4 text-lg font-semibold text-emerald-300">Đã nhận đăng ký của bạn!</p>
-              <p className="mt-2 text-sm text-slate-300">Đội ngũ Toka sẽ liên hệ qua số điện thoại bạn để lại trong vòng 24 giờ làm việc để tư vấn và bàn giao hệ thống dùng thử.</p>
+            <div className="mt-10 rounded-2xl border border-emerald-300 bg-emerald-50 p-8 text-center">
+              <CheckCircle2 className="mx-auto size-12 text-emerald-500" />
+              <p className="mt-4 text-lg font-semibold text-emerald-700">Đã nhận đăng ký của bạn!</p>
+              <p className="mt-2 text-sm text-slate-600">Đội ngũ Kairo sẽ liên hệ qua số điện thoại bạn để lại trong vòng 24 giờ làm việc để tư vấn và bàn giao hệ thống dùng thử.</p>
             </div>
           ) : (
-            <form onSubmit={submit} className="mt-10 space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
+            <form onSubmit={submit} className="mt-10 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Họ tên *" value={form.name} onChange={set("name")} placeholder="Nguyễn Văn A" />
                 <Field label="Số điện thoại *" value={form.phone} onChange={set("phone")} placeholder="0912345678" inputMode="tel" />
@@ -225,47 +229,47 @@ export default function LandingScreen() {
                 <Field label="Tên công ty / cơ sở" value={form.company} onChange={set("company")} placeholder="Công ty TNHH ..." />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">Bạn quan tâm phân hệ nào?</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-600">Bạn quan tâm phân hệ nào?</label>
                 <select
                   value={form.interest_app}
                   onChange={(e) => set("interest_app")(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-white/15 bg-slate-900 px-3 text-sm text-slate-100 outline-none focus:border-sky-500"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-[#1B4DFF]"
                 >
                   <option value="">— Chưa rõ, cần tư vấn —</option>
                   {APPS.map((a) => <option key={a.key} value={a.key}>{a.name}{a.live ? "" : " (sắp ra mắt)"}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">Ghi chú (nghiệp vụ, số người dùng, câu hỏi...)</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-600">Ghi chú (nghiệp vụ, số người dùng, câu hỏi...)</label>
                 <textarea
                   value={form.note}
                   onChange={(e) => set("note")(e.target.value)}
                   rows={3}
-                  className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-sky-500"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#1B4DFF]"
                   placeholder="VD: xưởng ép nhựa 12 máy, cần theo dõi ca máy và phế..."
                 />
               </div>
               {/* Honeypot — ẩn với người thật */}
               <input type="text" value={form.website} onChange={(e) => set("website")(e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-              {err && <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-              <button type="submit" disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-500 text-base font-semibold text-white transition hover:bg-sky-400 disabled:opacity-60">
+              {err && <p className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-600">{err}</p>}
+              <button type="submit" disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1B4DFF] text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
                 {sending ? <><Loader2 className="size-4 animate-spin" /> Đang gửi…</> : <>Đăng ký ngay <ArrowRight className="size-4" /></>}
               </button>
-              <p className="text-center text-[11px] text-slate-500">Gửi đăng ký nghĩa là bạn đồng ý để Toka liên hệ tư vấn. Thông tin của bạn không chia sẻ cho bên thứ ba.</p>
+              <p className="text-center text-[11px] text-slate-400">Gửi đăng ký nghĩa là bạn đồng ý để Kairo liên hệ tư vấn. Thông tin của bạn không chia sẻ cho bên thứ ba.</p>
             </form>
           )}
         </div>
       </section>
 
       {/* ===== Footer ===== */}
-      <footer className="border-t border-white/10 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-400 md:flex-row">
+      <footer className="border-t border-slate-200 bg-white py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 md:flex-row">
           <div className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-xs font-black text-white">T</span>
-            <span className="font-semibold text-slate-200">Toka Suite</span>
+            <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-[#1B4DFF] to-sky-500 text-xs font-black text-white">K</span>
+            <span className="font-semibold text-slate-800">Kairo Platform</span>
             <span>· Hệ sinh thái phần mềm quản trị doanh nghiệp Việt</span>
           </div>
-          <a href="mailto:tokatech2026@gmail.com" className="inline-flex items-center gap-1.5 hover:text-white"><Phone className="size-3.5" /> tokatech2026@gmail.com</a>
+          <a href="mailto:tokatech2026@gmail.com" className="inline-flex items-center gap-1.5 hover:text-slate-900"><Phone className="size-3.5" /> tokatech2026@gmail.com</a>
         </div>
       </footer>
     </div>
@@ -275,13 +279,13 @@ export default function LandingScreen() {
 function Field(props: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; inputMode?: "tel" | "email" }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-medium text-slate-300">{props.label}</label>
+      <label className="mb-1.5 block text-xs font-medium text-slate-600">{props.label}</label>
       <input
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         placeholder={props.placeholder}
         inputMode={props.inputMode}
-        className="h-11 w-full rounded-lg border border-white/15 bg-slate-900 px-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-sky-500"
+        className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#1B4DFF]"
       />
     </div>
   );
