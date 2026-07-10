@@ -28,7 +28,7 @@ const APP_META: Record<string, { icon: LucideIcon; name: string; desc: string; c
   "spago": { icon: Sparkles, name: "Spa tại nhà", desc: "Đặt lịch on-demand, điều phối KTV, combo thẻ tiền", color: "bg-pink-500" },
   "3b": { icon: Home, name: "Nhà trọ", desc: "Phòng, điện nước, hóa đơn tự động, cổng khách thuê", color: "bg-teal-600" },
   "ngocanh": { icon: QrCode, name: "Điểm danh QR", desc: "Chuỗi trung tâm thể thao, check-in QR, chuyên cần", color: "bg-violet-600" },
-  "phongkham": { icon: Stethoscope, name: "Phòng khám", desc: "Giao việc, quy trình dịch vụ thẩm mỹ", color: "bg-cyan-600" },
+  "phongkham": { icon: Stethoscope, name: "Giao việc phòng khám", desc: "Điều phối công việc & quy trình nội bộ phòng khám, spa thẩm mỹ", color: "bg-cyan-600" },
   "tuily": { icon: CupSoda, name: "Cà phê / trà sữa", desc: "POS, menu, nguyên liệu trừ theo công thức", color: "bg-amber-500" },
 };
 const DEFAULT_TILE = { icon: Boxes, color: "bg-slate-600", desc: "Phân hệ nghiệp vụ theo ngành — liên hệ tư vấn." };
