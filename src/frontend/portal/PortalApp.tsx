@@ -1,13 +1,13 @@
-import { useEffect, useRef } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { X } from "lucide-react";
 import { api, ApiError, SESSION_EXPIRED_EVENT, type SessionKind } from "@/lib/apiClient";
 import type { PortalTenant, PortalUser } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/DataStates";
 import PortalLogin from "./PortalLogin";
-import { PortalShell } from "./PortalShell";
 import OverviewScreen from "./screens/OverviewScreen";
 import PortalInvoicesScreen from "./screens/PortalInvoicesScreen";
 import PortalInvoiceDetailScreen from "./screens/PortalInvoiceDetailScreen";
@@ -77,23 +77,86 @@ export default function PortalApp() {
   }
 
   return (
-    <PortalShell me={me}>
-      <Routes>
-        <Route path="/" element={<OverviewScreen me={me} />} />
-        {/* Owner-only (member vào thẳng URL → BE cũng 403 từ requireOwner). */}
-        {me.user.is_owner === 1 && (
-          <>
-            <Route path="/invoices" element={<PortalInvoicesScreen />} />
-            <Route path="/invoices/:id" element={<PortalInvoiceDetailScreen />} />
-            <Route path="/plans" element={<PlansScreen />} />
-            <Route path="/members" element={<MembersScreen />} />
-          </>
-        )}
-        <Route path="/support" element={<SupportScreen />} />
-        <Route path="/support/:id" element={<SupportDetailScreen />} />
-        <Route path="/company" element={<CompanyScreen me={me} />} />
-        <Route path="*" element={<Navigate to="/portal" replace />} />
-      </Routes>
-    </PortalShell>
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* Desk LUÔN là nền — trang con mở OVERLAY panel nổi lên trên, KHÔNG nhảy trang. */}
+      <OverviewScreen me={me} />
+      <PortalPanelRoutes me={me} />
+    </div>
+  );
+}
+
+/** Tiêu đề panel theo route — SaaS account center, đóng = về desk. */
+function panelTitle(pathname: string): string {
+  if (pathname.startsWith("/portal/invoices/")) return "Chi tiết hóa đơn";
+  if (pathname.startsWith("/portal/invoices")) return "Hóa đơn & thanh toán";
+  if (pathname.startsWith("/portal/plans")) return "Gói dịch vụ";
+  if (pathname.startsWith("/portal/members")) return "Nhân viên & quyền dùng app";
+  if (pathname.startsWith("/portal/support/")) return "Trao đổi hỗ trợ";
+  if (pathname.startsWith("/portal/support")) return "Hỗ trợ";
+  if (pathname.startsWith("/portal/company")) return "Công ty & bảo mật";
+  return "";
+}
+
+function PortalPanelRoutes({ me }: { me: PortalMe }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const open = pathname.replace(/\/+$/, "") !== "/portal";
+
+  // Esc đóng panel về desk.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") navigate("/portal"); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, navigate]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
+      {/* Backdrop mờ — bấm ra ngoài là về desk */}
+      <button
+        type="button"
+        aria-label="Đóng"
+        className="absolute inset-0 cursor-default bg-slate-950/55 backdrop-blur-sm"
+        onClick={() => navigate("/portal")}
+      />
+      <div className="relative flex h-[min(860px,94dvh)] w-[min(1060px,96vw)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-background shadow-2xl shadow-slate-950/50">
+        <div className="flex items-center gap-3 border-b px-6 py-4">
+          <h1 className="text-[17px] font-semibold tracking-tight">{panelTitle(pathname)}</h1>
+          <button
+            type="button"
+            aria-label="Đóng"
+            onClick={() => navigate("/portal")}
+            className="ml-auto grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            <X className="h-[18px] w-[18px]" aria-hidden />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-8">
+          <PanelBody me={me} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PanelBody({ me }: { me: PortalMe }): ReactNode {
+  return (
+    <Routes>
+      {/* Owner-only (member vào thẳng URL → BE cũng 403 từ requireOwner). */}
+      {me.user.is_owner === 1 && (
+        <>
+          <Route path="/invoices" element={<PortalInvoicesScreen />} />
+          <Route path="/invoices/:id" element={<PortalInvoiceDetailScreen />} />
+          <Route path="/plans" element={<PlansScreen />} />
+          <Route path="/members" element={<MembersScreen />} />
+        </>
+      )}
+      <Route path="/support" element={<SupportScreen />} />
+      <Route path="/support/:id" element={<SupportDetailScreen />} />
+      <Route path="/company" element={<CompanyScreen me={me} />} />
+      <Route path="*" element={<Navigate to="/portal" replace />} />
+    </Routes>
   );
 }

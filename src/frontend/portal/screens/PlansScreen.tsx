@@ -52,7 +52,7 @@ export default function PlansScreen() {
         note: note.trim() || undefined,
       }),
     onSuccess: (r) => {
-      toast.success("Đã gửi yêu cầu đổi gói — đội AppWeb sẽ liên hệ xác nhận.");
+      toast.success("Đã gửi yêu cầu đổi gói — đội Kairo sẽ liên hệ xác nhận.");
       setRequest(null);
       setNote("");
       void queryClient.invalidateQueries({ queryKey: ["portal", "tickets"] });
@@ -80,26 +80,28 @@ export default function PlansScreen() {
   const usage = usageQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-base font-semibold tracking-tight">Gói dịch vụ</h1>
-
+    <div className="space-y-7">
       {subscriptions.length === 0 && (
-        <EmptyState kind="empty" title="Chưa có thuê bao" description="Liên hệ AppWeb để được tư vấn gói phù hợp." />
+        <EmptyState kind="empty" title="Chưa có thuê bao" description="Liên hệ Kairo để được tư vấn gói phù hợp." />
       )}
 
       {subscriptions.map((sub) => {
         const appPlans = plans.filter((p) => p.app_key === sub.app_key).sort((a, b) => a.sort - b.sort);
         const u = usage.find((x) => x.app_key === sub.app_key);
+        const appName = (overviewQuery.data?.instances.find((i) => i.app_key === sub.app_key)?.app_name ?? sub.app_key).split("(")[0].trim();
         return (
-          <section key={sub.id} className="space-y-2">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{sub.app_key}</h2>
-            {u && (
-              <p className="text-[12px] text-muted-foreground">
-                Đang dùng: {formatNumber(u.users_count)} người dùng · {formatMb(u.storage_mb)} · {formatNumber(u.records_count)} bản ghi
-                <span className="ml-1">(cập nhật {formatDateTime(u.captured_at)})</span>
-              </p>
-            )}
-            <div className="space-y-2">
+          <section key={sub.id}>
+            <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 className="text-[15px] font-semibold tracking-tight">{appName}</h2>
+              {u && (
+                <span className="text-xs text-muted-foreground">
+                  Đang dùng {formatNumber(u.users_count)} người dùng · {formatMb(u.storage_mb)} · {formatNumber(u.records_count)} bản ghi
+                  <span className="ml-1 opacity-70">(cập nhật {formatDateTime(u.captured_at)})</span>
+                </span>
+              )}
+            </div>
+            {/* Pricing cards — SaaS desktop */}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {appPlans.map((p) => {
                 const isCurrent = p.id === sub.plan_id;
                 const isUpgrade = p.price_month > sub.price_month;
@@ -107,25 +109,35 @@ export default function PlansScreen() {
                   <div
                     key={p.id}
                     className={cn(
-                      "flex items-center gap-3 rounded-app border bg-card p-3.5",
-                      isCurrent && "border-primary/50 ring-1 ring-primary/20",
+                      "relative flex flex-col rounded-xl border bg-card p-5 transition",
+                      isCurrent ? "border-primary shadow-md ring-1 ring-primary/25" : "hover:border-primary/40 hover:shadow-sm",
                     )}
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13.5px] font-semibold">{p.name}</span>
-                        {isCurrent && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10.5px] font-medium text-primary">
-                            <Check className="h-3 w-3" aria-hidden /> Đang dùng
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-muted-foreground">{formatMoney(p.price_month)}/tháng · trả năm tặng 2 tháng</div>
+                    {isCurrent && (
+                      <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10.5px] font-bold text-primary-foreground">
+                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden /> ĐANG DÙNG
+                      </span>
+                    )}
+                    <div className="text-[14px] font-semibold">{p.name}</div>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <span className="text-[26px] font-bold tabular-nums leading-none tracking-tight">{formatMoney(p.price_month)}</span>
+                      <span className="text-xs text-muted-foreground">/tháng</span>
                     </div>
-                    {!isCurrent && (
+                    <ul className="mt-3 space-y-1.5 text-[12.5px] text-muted-foreground">
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden /> Trả năm tặng 2 tháng</li>
+                      {p.trial_days > 0 && (
+                        <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden /> Dùng thử {p.trial_days} ngày</li>
+                      )}
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden /> Hỗ trợ trong giờ hành chính</li>
+                    </ul>
+                    <div className="mt-4 flex-1" />
+                    {isCurrent ? (
+                      <Button variant="outline" size="sm" disabled className="w-full">Gói hiện tại</Button>
+                    ) : (
                       <Button
                         size="sm"
                         variant={isUpgrade ? "default" : "outline"}
+                        className="w-full"
                         onClick={() => { setNote(""); setRequest({ subscriptionId: sub.id, fromName: sub.plan_name, plan: p }); }}
                       >
                         {isUpgrade && <ArrowUpRight className="mr-1 h-3.5 w-3.5" aria-hidden />}
@@ -136,7 +148,7 @@ export default function PlansScreen() {
                 );
               })}
               {appPlans.length === 0 && (
-                <p className="rounded-app border border-dashed bg-card px-3.5 py-4 text-center text-[13px] text-muted-foreground">
+                <p className="rounded-xl border border-dashed bg-card px-4 py-6 text-center text-[13px] text-muted-foreground sm:col-span-2 lg:col-span-3">
                   App này chưa có gói khác để đổi.
                 </p>
               )}
@@ -151,7 +163,7 @@ export default function PlansScreen() {
             <DialogTitle>Yêu cầu đổi gói</DialogTitle>
             <DialogDescription>
               {request ? `${request.fromName} → ${request.plan.name} (${formatMoney(request.plan.price_month)}/tháng). ` : ""}
-              Yêu cầu được gửi tới đội AppWeb — chúng tôi xác nhận chi phí chênh lệch (nếu có) trước khi áp dụng.
+              Yêu cầu được gửi tới đội Kairo — chúng tôi xác nhận chi phí chênh lệch (nếu có) trước khi áp dụng.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">

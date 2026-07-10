@@ -110,7 +110,7 @@ function DeskBackdrop() {
 }
 
 /** Top bar kiểu AMIS: logo trái · tìm kiếm + Chợ ứng dụng + avatar phải — nổi trên wallpaper. */
-function DeskTopBar({ me, search, onSearch }: { me: PortalMe; search: string; onSearch: (v: string) => void }) {
+function DeskTopBar({ me, search, onSearch, unpaidCount = 0 }: { me: PortalMe; search: string; onSearch: (v: string) => void; unpaidCount?: number }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const logout = useMutation({
@@ -155,9 +155,14 @@ function DeskTopBar({ me, search, onSearch }: { me: PortalMe; search: string; on
             <button
               type="button"
               aria-label="Tài khoản"
-              className="grid size-10 place-items-center rounded-full bg-rose-500 text-[13px] font-bold text-white shadow-md ring-2 ring-white/50 transition hover:ring-white"
+              className="relative grid size-10 place-items-center rounded-full bg-rose-500 text-[13px] font-bold text-white shadow-md ring-2 ring-white/50 transition hover:ring-white"
             >
               {initials || "K"}
+              {unpaidCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-red-600 text-[9px] font-bold ring-2 ring-white">
+                  {unpaidCount}
+                </span>
+              )}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
@@ -168,7 +173,10 @@ function DeskTopBar({ me, search, onSearch }: { me: PortalMe; search: string; on
             <DropdownMenuSeparator />
             {isOwner && (
               <>
-                <DropdownMenuItem onClick={() => navigate("/portal/invoices")}><ReceiptText className="mr-2 h-4 w-4" aria-hidden /> Hóa đơn &amp; thanh toán</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/portal/invoices")}>
+                  <ReceiptText className="mr-2 h-4 w-4" aria-hidden /> Hóa đơn &amp; thanh toán
+                  {unpaidCount > 0 && <span className="ml-auto rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{unpaidCount}</span>}
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/portal/plans")}><Package className="mr-2 h-4 w-4" aria-hidden /> Gói &amp; nâng cấp</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/portal/members")}><Users className="mr-2 h-4 w-4" aria-hidden /> Nhân viên &amp; quyền dùng app</DropdownMenuItem>
               </>
@@ -368,7 +376,7 @@ function OwnerOverview({ me }: { me: PortalMe }) {
     // relative z-0 tạo stacking context — backdrop -z-10 nằm TRÊN bg-background của shell.
     <div className="relative z-0 flex min-h-dvh flex-col">
       <DeskBackdrop />
-      <DeskTopBar me={me} search={search} onSearch={setSearch} />
+      <DeskTopBar me={me} search={search} onSearch={setSearch} unpaidCount={d.unpaid_invoices.length} />
 
       <div className="px-4 pt-5 sm:pt-8">
         <div className="mx-auto max-w-2xl">
@@ -379,44 +387,6 @@ function OwnerOverview({ me }: { me: PortalMe }) {
       <div className="pt-3 sm:pt-5">
         <DeskGrid owned={d.instances} isOwner search={search} />
       </div>
-
-      {/* Dải pill GỌN: hóa đơn cần trả (amber, bấm là vào trang thanh toán) + gói/hạn 1 dòng */}
-      {(d.unpaid_invoices.length > 0 || d.subscriptions.length > 0) && (
-        <div className="mx-auto mt-9 flex w-full max-w-xl flex-col items-center gap-2 px-4">
-          {d.unpaid_invoices.length > 0 && (
-            <Link
-              to="/portal/invoices"
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-amber-300/50 bg-amber-500/25 px-4 py-2 text-[13px] font-semibold text-white shadow backdrop-blur-md transition hover:bg-amber-500/40"
-            >
-              <ReceiptText className="h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">
-                {d.unpaid_invoices.length} hóa đơn cần thanh toán · {formatMoney(d.unpaid_invoices.reduce((s, i) => s + i.amount, 0))}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            </Link>
-          )}
-          {d.subscriptions.map((s) => {
-            const days = daysUntil(s.current_period_end);
-            return (
-              <Link
-                key={s.id}
-                to="/portal/plans"
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs text-white/90 backdrop-blur-md transition hover:bg-white/20"
-              >
-                <Package className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
-                <span className="truncate">
-                  {(d.instances.find((i) => i.app_key === s.app_key)?.app_name ?? s.app_key).split("(")[0].trim()} · gói {s.plan_name}
-                  {s.current_period_end && days !== null && (
-                    <span className={cn(days <= 7 && "font-semibold text-amber-300")}> · còn {days} ngày</span>
-                  )}
-                  {s.cancel_at_period_end === 1 && <span className="text-red-300"> · dừng cuối kỳ</span>}
-                </span>
-                <ArrowRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-              </Link>
-            );
-          })}
-        </div>
-      )}
 
       <p className="mt-auto py-5 text-center text-[11px] text-white/70 drop-shadow">
         {d.tenant.name} · mã <span className="font-mono">{me.tenant.code}</span>
