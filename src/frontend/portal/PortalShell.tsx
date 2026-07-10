@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Building2, LayoutDashboard, LifeBuoy, LogOut, Package, ReceiptText } from "lucide-react";
 import { api, setSessionToken } from "@/lib/apiClient";
@@ -23,10 +23,15 @@ const NAV_MEMBER = [
   { to: "/portal/company", label: "Công ty", icon: Building2 },
 ] as const;
 
-/** Shell Portal mobile-first: header gọn + bottom-nav 5 mục (safe-area). */
+/**
+ * Shell Portal mobile-first: header gọn + bottom-nav (safe-area).
+ * Route desk "/portal" = IMMERSIVE kiểu MISA AMIS home: wallpaper tràn viền,
+ * KHÔNG header trắng (desk tự vẽ top bar trên nền); bottom-nav chỉ giữ ở mobile.
+ */
 export function PortalShell({ me, children }: { me: PortalMe; children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const immersive = useLocation().pathname.replace(/\/+$/, "") === "/portal";
 
   const logout = useMutation({
     mutationFn: () => api.post("/portal/auth/logout"),
@@ -40,26 +45,33 @@ export function PortalShell({ me, children }: { me: PortalMe; children: ReactNod
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-card/80 backdrop-blur-md">
-        <div className="mx-auto flex h-[52px] max-w-2xl items-center gap-2.5 px-4">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#1B4DFF] to-sky-500 text-[13px] font-black text-white shadow-sm">K</div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[13.5px] font-semibold leading-tight">
-              Kairo<span className="text-[#1B4DFF]"> ID</span>
+      {!immersive && (
+        <header className="sticky top-0 z-30 border-b border-border/60 bg-card/80 backdrop-blur-md">
+          <div className="mx-auto flex h-[52px] max-w-2xl items-center gap-2.5 px-4">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#1B4DFF] to-sky-500 text-[13px] font-black text-white shadow-sm">K</div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[13.5px] font-semibold leading-tight">
+                Kairo<span className="text-[#1B4DFF]"> ID</span>
+              </div>
+              <div className="truncate text-[11px] leading-tight text-muted-foreground">{me.tenant.name} · {me.user.name}</div>
             </div>
-            <div className="truncate text-[11px] leading-tight text-muted-foreground">{me.tenant.name} · {me.user.name}</div>
+            <StatusBadge value={me.tenant.status} map={TENANT_STATUS} className="text-[10.5px]" />
+            <Button variant="ghost" size="icon" aria-label="Đăng xuất" onClick={() => logout.mutate()}>
+              <LogOut className="h-4 w-4" aria-hidden />
+            </Button>
           </div>
-          <StatusBadge value={me.tenant.status} map={TENANT_STATUS} className="text-[10.5px]" />
-          <Button variant="ghost" size="icon" aria-label="Đăng xuất" onClick={() => logout.mutate()}>
-            <LogOut className="h-4 w-4" aria-hidden />
-          </Button>
-        </div>
-      </header>
+        </header>
+      )}
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-24 pt-4">{children}</main>
+      <main className={cn("w-full flex-1", immersive ? "pb-20 sm:pb-0" : "mx-auto max-w-2xl px-4 pb-24 pt-4")}>
+        {children}
+      </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-card/80 backdrop-blur-md"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-card/80 backdrop-blur-md",
+          immersive && "sm:hidden", // desktop desk = full màn kiểu AMIS, điều hướng qua avatar menu
+        )}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Điều hướng chính"
       >
