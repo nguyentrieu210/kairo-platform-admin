@@ -11,6 +11,7 @@ import { hashPassword } from "../lib/password";
 import { requireOwner, requireReason } from "../middleware/auth";
 import { writeAudit } from "../lib/audit";
 import { signSsoTicket } from "../lib/sso";
+import { callTenant } from "../lib/hmac";
 
 /**
  * Hub cổng ứng dụng (Kairo Desk) — BRD_HUB_SSO.md + TECHNICAL_DESIGN_HUB_SSO.md.
@@ -36,6 +37,35 @@ function tempPassword(): string {
 
 function actorMeta(c: { req: { header: (k: string) => string | undefined } }) {
   return { ip: c.req.header("cf-connecting-ip") ?? null, user_agent: c.req.header("user-agent") ?? null };
+}
+
+/**
+ * KHÓA LAN TRUYỀN: khóa/mở user cùng email trong MỌI app của tenant qua HMAC
+ * POST /api/platform/lock-user (kit). Best-effort — app offline/chưa hỗ trợ KHÔNG
+ * chặn thao tác ở cổng (cổng đã chặn SSO); kết quả per-app trả về để ghi audit.
+ */
+async function propagateUserLock(
+  db: D1Database,
+  tenantId: string,
+  email: string,
+  locked: boolean,
+): Promise<Record<string, string>> {
+  const tenant = await one<{ code: string }>(db, "SELECT code FROM tenants WHERE id = ?", tenantId);
+  const instances = await all<{ id: string; base_url: string | null; app_key: string }>(
+    db, "SELECT id, base_url, app_key FROM app_instances WHERE tenant_id = ? AND base_url IS NOT NULL", tenantId,
+  );
+  const results: Record<string, string> = {};
+  for (const ins of instances) {
+    try {
+      const r = await callTenant(db, ins, tenant?.code ?? "", "POST", "/api/platform/lock-user", { email, locked });
+      results[ins.app_key] = r.status === 200
+        ? ((r.json as { done?: boolean })?.done ? (locked ? "locked" : "unlocked") : "no_user")
+        : `http_${r.status}`;
+    } catch {
+      results[ins.app_key] = "unreachable";
+    }
+  }
+  return results;
 }
 
 // ---------------------------------------------------------------------------
@@ -199,10 +229,12 @@ hub.post("/members/:id/lock", async (c) => {
   const m = await getTenantMember(db, pu.tenant_id, c.req.param("id"));
   await run(db, "UPDATE portal_users SET is_active = 0, updated_at = ? WHERE id = ?", nowIso(), m.id);
   await run(db, "DELETE FROM portal_sessions WHERE portal_user_id = ?", m.id); // phiên chết ngay
+  const apps = await propagateUserLock(db, pu.tenant_id, m.email, true); // khóa lan vào từng app
   await writeAudit(db, {
-    actor: pu.id, action: "hub.member.lock", tenant_id: pu.tenant_id, target: m.id, reason, ...actorMeta(c),
+    actor: pu.id, action: "hub.member.lock", tenant_id: pu.tenant_id, target: m.id, reason,
+    meta: { apps }, ...actorMeta(c),
   });
-  return ok(c as never, { done: true });
+  return ok(c as never, { done: true, apps });
 });
 
 hub.post("/members/:id/unlock", async (c) => {
@@ -210,10 +242,12 @@ hub.post("/members/:id/unlock", async (c) => {
   const pu = c.get("portalUser");
   const m = await getTenantMember(db, pu.tenant_id, c.req.param("id"));
   await run(db, "UPDATE portal_users SET is_active = 1, updated_at = ? WHERE id = ?", nowIso(), m.id);
+  const apps = await propagateUserLock(db, pu.tenant_id, m.email, false); // mở lan vào từng app
   await writeAudit(db, {
-    actor: pu.id, action: "hub.member.unlock", tenant_id: pu.tenant_id, target: m.id, ...actorMeta(c),
+    actor: pu.id, action: "hub.member.unlock", tenant_id: pu.tenant_id, target: m.id,
+    meta: { apps }, ...actorMeta(c),
   });
-  return ok(c as never, { done: true });
+  return ok(c as never, { done: true, apps });
 });
 
 hub.post("/members/:id/reset-password", async (c) => {

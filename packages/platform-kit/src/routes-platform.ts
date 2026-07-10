@@ -28,6 +28,11 @@ export type PlatformRoutesOptions = {
    * Nhận token THÔ (đi thẳng vào email owner, KHÔNG qua control plane — RULE L).
    */
   sendResetEmail?: (args: { email: string; resetToken: string; expiresAt: string }) => Promise<void>;
+  /**
+   * Khóa/mở user theo email (hub "khóa lan truyền" — TECHNICAL_DESIGN_HUB_SSO):
+   * app tự cài (update status + thu hồi sessions khi khóa). Trả false nếu không có user.
+   */
+  setUserLock?: (env: any, args: { email: string; locked: boolean }) => Promise<boolean>;
 };
 
 const enc = new TextEncoder();
@@ -147,6 +152,26 @@ export function createPlatformRoutes(opts: PlatformRoutesOptions): Hono {
     // trước khi dùng thật — TUYỆT ĐỐI không "tạm log token ra console" để lấy tay.
 
     return c.json({ sent: true }); // chỉ flag — KHÔNG BAO GIỜ trả resetToken (RULE L / Bất biến #5)
+  });
+
+  // ---- POST /lock-user {email, locked} — hub khóa/mở nhân viên LAN TRUYỀN vào app ----
+  // Sau verifyPlatformHmac (chỉ control plane gọi được). App chưa cài hook → 501.
+  app.post("/lock-user", async (c) => {
+    let body: { email?: string; locked?: boolean };
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "BAD_REQUEST", message: "Body không hợp lệ." }, 400);
+    }
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!email || typeof body?.locked !== "boolean") {
+      return c.json({ error: "BAD_REQUEST", message: "Thiếu email hoặc locked." }, 400);
+    }
+    if (!opts.setUserLock) {
+      return c.json({ error: "NOT_SUPPORTED", message: "App chưa hỗ trợ khóa lan truyền." }, 501);
+    }
+    const done = await opts.setUserLock(c.env, { email, locked: body.locked });
+    return c.json({ done });
   });
 
   // ---- POST /maintenance-mode {on} — bật/tắt cờ bảo trì (lưu ở platform_license.maintenance) ----
