@@ -32,6 +32,7 @@ Thumbs.db
 
 # provisioning executor secrets (RULE I: token account-level KHONG commit)
 .provisioner.env
+*.local.md
 backup-*.sql
 
 # dev artifact (public key sinh khi chạy smoke local)
