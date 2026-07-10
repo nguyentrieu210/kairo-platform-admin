@@ -15,6 +15,11 @@ not_found_handling = "single-page-application"
 pattern = "admin.gpcds.site"
 custom_domain = true
 
+# Admin console chính chủ theo brand: admin.gpcds.site chỉ còn 301 về đây (redirect trong worker).
+[[routes]]
+pattern = "admin.kairo.vn"
+custom_domain = true
+
 [[routes]]
 pattern = "id.gpcds.site"
 custom_domain = true

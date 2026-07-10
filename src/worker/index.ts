@@ -29,6 +29,16 @@ const app = new Hono<AppEnv>();
 
 app.onError((e, c) => fromError(c as never, e));
 
+// admin.gpcds.site đã dời về admin.kairo.vn (đồng bộ brand Kairo) — 301 toàn bộ.
+app.use("*", async (c, next) => {
+  const url = new URL(c.req.url);
+  if (url.hostname === "admin.gpcds.site") {
+    url.hostname = "admin.kairo.vn";
+    return c.redirect(url.toString(), 301);
+  }
+  return next();
+});
+
 app.get("/api/health", async (c) => {
   let controlDb = "ok";
   try {
