@@ -9,6 +9,7 @@ Control plane SaaS của công xưởng AppWeb (kiểu hosting panel): quản l�
 - Bất biến chính đã enforce ở SERVER: RBAC 5 role (super_admin/operator/billing_admin/support/viewer), reason bắt buộc + audit append-only cho action nguy hiểm, webhook idempotent (UNIQUE event_id), manual_hold không tự mở khi tiền về, terminate gate backup pre-terminate + data_permanent cần 2 super admin/24h, HMAC per-instance (rotate 2 khóa), license ký Ed25519.
 
 ## Trạng thái (2026-07-10)
+- **Landing bán hàng + lead (0.4.0)**: `/landing` (alias `/dang-ky`) công khai — 9 phân hệ thật + bảng giá; `POST /api/public/signup` (honeypot + rate-limit 5/h/IP) → bảng `signups` (migration 0002) → màn admin "Đăng ký mới" `/dang-ky-moi`. Smoke staging OK. Đây là mặt thứ 3 của SPA (landing/admin/portal).
 - **STAGING LIVE**: `https://platform-admin-staging.trieu-nt93.workers.dev` (Worker `platform-admin-staging`, D1 `appweb-control-staging` id `d6014c88-b481-4def-9781-1eb1bcf2b572`, R2 `appweb-control-files-staging`, KV `152996e162fd4226a37c42db22973a6b`). Secrets staging + public key license STAGING ở `.env.staging.local` (local, gitignore). **QA 33/33 PASS chạy TRÊN staging** (`BASE_URL + SMOKE_* → npm run test:api`). ⚠️ Workers prod giới hạn PBKDF2 100k vòng (đã hạ từ 210k — 0.3.1); secret đặt bằng `wrangler secret bulk` (pipe PowerShell dính `\r`).
 - **BE**: 15 route modules hoàn chỉnh; smoke QA bảo mật `npm run test:api` **33/33 PASS** (idempotent, RBAC, manual_hold, terminate gate, HMAC, Ed25519).
 - **FE**: hoàn chỉnh 2 mặt.
