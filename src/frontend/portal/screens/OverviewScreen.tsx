@@ -9,12 +9,9 @@ import {
 } from "lucide-react";
 import { api, ApiError, setSessionToken } from "@/lib/apiClient";
 import type { TenantStatus } from "@/lib/types";
-import { daysUntil, formatDate, formatMoney } from "@/lib/format";
-import { BILLING_PERIOD, INVOICE_STATUS, SUBSCRIPTION_STATUS } from "@/lib/labels";
+import { daysUntil, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { StatusBadge } from "@/components/StatusBadge";
 import { CardListSkeleton, EmptyState } from "@/components/DataStates";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -227,7 +224,8 @@ function DeskTile({
 function DeskGrid({ owned, isOwner, search }: { owned: DeskApp[]; isOwner: boolean; search: string }) {
   const { openApp, launching, launchingId } = useOpenApp();
   const catalog = useCatalog();
-  const [tab, setTab] = useState<string>("mine");
+  // Mặc định "Tất cả" (yêu cầu user): vào web thấy toàn bộ hệ sinh thái ngay.
+  const [tab, setTab] = useState<string>("all");
   const ownedKeys = new Set(owned.map((i) => i.app_key));
   const locked = catalog.filter((c) => !ownedKeys.has(c.key));
 
@@ -382,87 +380,41 @@ function OwnerOverview({ me }: { me: PortalMe }) {
         <DeskGrid owned={d.instances} isOwner search={search} />
       </div>
 
-      {/* Panel kính mờ: việc tiền nong của owner */}
+      {/* Dải pill GỌN: hóa đơn cần trả (amber, bấm là vào trang thanh toán) + gói/hạn 1 dòng */}
       {(d.unpaid_invoices.length > 0 || d.subscriptions.length > 0) && (
-        <div className="mx-auto mt-10 w-full max-w-2xl px-4">
-          <div className="space-y-4 rounded-2xl bg-background/90 p-4 shadow-lg backdrop-blur-md">
-            {d.unpaid_invoices.length > 0 && (
-              <section>
-                <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Cần thanh toán</h2>
-                <div className="space-y-2">
-                  {d.unpaid_invoices.map((inv) => {
-                    const days = daysUntil(inv.due_at);
-                    return (
-                      <Link
-                        key={inv.id}
-                        to={`/portal/invoices/${inv.id}`}
-                        className="flex items-center gap-3 rounded-app border border-warning/40 bg-card p-3.5 hover:shadow-soft"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-[13px] font-medium">{inv.number}</span>
-                            <StatusBadge value={inv.status} map={INVOICE_STATUS} className="text-[10.5px]" />
-                          </div>
-                          <div className="mt-0.5 text-xs text-muted-foreground">
-                            Hạn {formatDate(inv.due_at)}
-                            {days !== null && (
-                              <span className={cn("ml-1", days < 0 ? "text-danger" : days <= 3 ? "text-warning" : "")}>
-                                ({days < 0 ? `quá ${-days} ngày` : `còn ${days} ngày`})
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-[15px] font-bold tabular-nums">{formatMoney(inv.amount)}</div>
-                          <div className="inline-flex items-center gap-0.5 text-xs font-medium text-primary">
-                            Thanh toán <ArrowRight className="h-3 w-3" aria-hidden />
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {d.subscriptions.length > 0 && (
-              <section>
-                <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">Gói &amp; hạn dùng</h2>
-                <div className="space-y-2">
-                  {d.subscriptions.map((s) => {
-                    const days = daysUntil(s.current_period_end);
-                    return (
-                      <div key={s.id} className="rounded-app border bg-card p-3.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[13.5px] font-semibold">{s.plan_name}</span>
-                          <span className="text-xs text-muted-foreground">({s.app_key})</span>
-                          <StatusBadge value={s.status} map={SUBSCRIPTION_STATUS} className="ml-auto text-[10.5px]" />
-                        </div>
-                        <div className="mt-1 text-xs text-muted-foreground">
-                          {formatMoney(s.price_month)}/tháng · {BILLING_PERIOD[s.billing_period] ?? s.billing_period}
-                          {s.current_period_end && (
-                            <>
-                              {" · dùng tới "}
-                              <span className={cn("font-medium", days !== null && days <= 7 ? "text-warning" : "text-foreground")}>
-                                {formatDate(s.current_period_end)}
-                              </span>
-                              {days !== null && days >= 0 && ` (còn ${days} ngày)`}
-                            </>
-                          )}
-                          {s.cancel_at_period_end === 1 && <span className="text-danger"> · sẽ dừng cuối kỳ</span>}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-2 text-right">
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link to="/portal/plans">Xem gói &amp; nâng cấp <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden /></Link>
-                  </Button>
-                </div>
-              </section>
-            )}
-          </div>
+        <div className="mx-auto mt-9 flex w-full max-w-xl flex-col items-center gap-2 px-4">
+          {d.unpaid_invoices.length > 0 && (
+            <Link
+              to="/portal/invoices"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-amber-300/50 bg-amber-500/25 px-4 py-2 text-[13px] font-semibold text-white shadow backdrop-blur-md transition hover:bg-amber-500/40"
+            >
+              <ReceiptText className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">
+                {d.unpaid_invoices.length} hóa đơn cần thanh toán · {formatMoney(d.unpaid_invoices.reduce((s, i) => s + i.amount, 0))}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            </Link>
+          )}
+          {d.subscriptions.map((s) => {
+            const days = daysUntil(s.current_period_end);
+            return (
+              <Link
+                key={s.id}
+                to="/portal/plans"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs text-white/90 backdrop-blur-md transition hover:bg-white/20"
+              >
+                <Package className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
+                <span className="truncate">
+                  {(d.instances.find((i) => i.app_key === s.app_key)?.app_name ?? s.app_key).split("(")[0].trim()} · gói {s.plan_name}
+                  {s.current_period_end && days !== null && (
+                    <span className={cn(days <= 7 && "font-semibold text-amber-300")}> · còn {days} ngày</span>
+                  )}
+                  {s.cancel_at_period_end === 1 && <span className="text-red-300"> · dừng cuối kỳ</span>}
+                </span>
+                <ArrowRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+              </Link>
+            );
+          })}
         </div>
       )}
 

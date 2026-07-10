@@ -63,19 +63,17 @@ export function PortalShell({ me, children }: { me: PortalMe; children: ReactNod
         </header>
       )}
 
-      <main className={cn("w-full flex-1", immersive ? "pb-20 sm:pb-0" : "mx-auto max-w-2xl px-4 pb-24 pt-4")}>
+      <main className={cn("w-full flex-1", immersive ? "pb-16" : "mx-auto max-w-2xl px-4 pb-24 pt-4")}>
         {children}
       </main>
 
+      {/* Dock nổi GỌN (yêu cầu user): pill trong mờ giữa đáy — icon-only, tab active mới bung nhãn. */}
       <nav
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-card/80 backdrop-blur-md",
-          immersive && "sm:hidden", // desktop desk = full màn kiểu AMIS, điều hướng qua avatar menu
-        )}
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-30 flex justify-center px-4"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Điều hướng chính"
       >
-        <div className={cn("mx-auto grid max-w-2xl", me.user.is_owner ? "grid-cols-5" : "grid-cols-3")}>
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-slate-900/75 p-1.5 shadow-2xl shadow-slate-900/40 backdrop-blur-xl">
           {(me.user.is_owner ? NAV_OWNER : NAV_MEMBER).map((it) => {
             const Icon = it.icon;
             return (
@@ -83,15 +81,20 @@ export function PortalShell({ me, children }: { me: PortalMe; children: ReactNod
                 key={it.to}
                 to={it.to}
                 end={"end" in it && it.end}
+                title={it.label}
                 className={({ isActive }) =>
                   cn(
-                    "flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-medium text-muted-foreground",
-                    isActive && "text-primary",
+                    "flex items-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-medium transition",
+                    isActive ? "bg-white text-slate-900 shadow" : "text-white/75 hover:bg-white/10 hover:text-white",
                   )
                 }
               >
-                <Icon className="h-5 w-5" aria-hidden />
-                {it.label}
+                {({ isActive }) => (
+                  <>
+                    <Icon className="h-[17px] w-[17px]" aria-hidden />
+                    <span className={cn(!isActive && "hidden sm:inline")}>{it.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
